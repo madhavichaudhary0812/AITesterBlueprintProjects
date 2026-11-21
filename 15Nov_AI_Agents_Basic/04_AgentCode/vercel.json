@@ -1,0 +1,6 @@
+{
+  "buildCommand": "rm -rf public && cp -r src/frontend public",
+  "outputDirectory": "public",
+  "functions": { "api/index.js": { "includeFiles": "src/backend/**", "maxDuration": 60 } },
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }]
+}
