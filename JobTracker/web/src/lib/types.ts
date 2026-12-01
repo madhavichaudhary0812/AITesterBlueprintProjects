@@ -128,6 +128,39 @@ export interface Goal extends SyncFields {
   automatic: boolean;
 }
 
+export type ReminderType =
+  | "followUp7"
+  | "followUp14"
+  | "deadline3"
+  | "deadline1"
+  | "interview24h"
+  | "interview1h"
+  | "thankYou"
+  | "stale"
+  | "ghosted"
+  | "reconnect"
+  | "offerDeadline"
+  | "task"
+  | "custom"
+  | "backup";
+
+export type ReminderStatus = "pending" | "done" | "snoozed" | "cancelled";
+
+export interface Reminder extends SyncFields {
+  type: ReminderType;
+  targetType: "application" | "interview" | "contact" | "task" | "account";
+  targetId: string;
+  applicationId?: string;
+  dueAt: string;
+  status: ReminderStatus;
+  snoozedUntil?: string;
+  note?: string;
+  shownAt?: string;
+  readAt?: string;
+  dismissedAt?: string;
+  doneAt?: string;
+}
+
 export type ReminderRuleKey =
   | "followUp"
   | "deadline"
@@ -149,4 +182,8 @@ export interface Prefs {
   weeklyGoal: number;
   rules: Record<ReminderRuleKey, boolean>;
   lastBackupAt?: string;
+  /** "Not now" on the alerts card hides it until this time (P2). */
+  alertsSnoozedUntil?: string;
+  /** Browser pop-ups on or off (the browser permission is separate). */
+  popups: boolean;
 }

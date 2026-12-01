@@ -3,6 +3,7 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import type { ReactNode } from "react";
 import { AppUIProvider } from "./AppUI";
+import { ReminderEngine } from "./ReminderEngine";
 import { Sidebar } from "./Sidebar";
 import { ToastProvider } from "./Toast";
 import { TopBar } from "./TopBar";
@@ -22,6 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </main>
           </div>
           <UpdatePrompt />
+          <ReminderEngine />
         </AppUIProvider>
       </ToastProvider>
     </SerwistProvider>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { startOfWeek } from "@/lib/dates";
 import { useApplications, usePrefs } from "@/lib/hooks";
+import { useDue } from "@/lib/reminderHooks";
 
 type NavItem = { href: string; label: string } | { group: string };
 
@@ -31,6 +32,7 @@ export function Sidebar() {
   const path = usePathname();
   const apps = useApplications() ?? [];
   const { weeklyGoal } = usePrefs();
+  const dueCount = useDue().due.length;
   const weekStart = startOfWeek(new Date()).getTime();
   const weekEnd = weekStart + 7 * 864e5;
   const thisWeek = apps.filter((a) => {
@@ -51,6 +53,11 @@ export function Sidebar() {
         ) : (
           <Link key={item.href} href={item.href} className={path === item.href ? "on" : ""} aria-current={path === item.href ? "page" : undefined}>
             {item.label}
+            {item.href === "/" && dueCount > 0 && (
+              <span className="cnt" aria-label={`${dueCount} due`}>
+                {dueCount}
+              </span>
+            )}
           </Link>
         ),
       )}

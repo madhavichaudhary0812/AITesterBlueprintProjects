@@ -7,6 +7,7 @@ import type {
   Interview,
   Offer,
   Prefs,
+  Reminder,
   ResumeVersion,
   StageEvent,
   Task,
@@ -23,6 +24,7 @@ export type JobTrackerDb = Dexie & {
   tasks: EntityTable<Task, "id">;
   goals: EntityTable<Goal, "id">;
   prefs: EntityTable<Prefs, "id">;
+  reminders: EntityTable<Reminder, "id">;
 };
 
 /**
@@ -45,6 +47,9 @@ export function createDb(name = "job-tracker"): JobTrackerDb {
   db.version(2).stores({
     activityEvents: "id, applicationId, at",
   });
+  db.version(3).stores({
+    reminders: "id, type, targetId, applicationId, dueAt, status",
+  });
   return db;
 }
 
@@ -62,5 +67,6 @@ export function recordTables(d: JobTrackerDb) {
     d.resumes,
     d.tasks,
     d.goals,
+    d.reminders,
   ] as const;
 }

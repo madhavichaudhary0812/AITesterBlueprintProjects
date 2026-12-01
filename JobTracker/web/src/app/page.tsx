@@ -3,7 +3,9 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { AlertsCard } from "@/components/AlertsCard";
 import { useAppUI } from "@/components/AppUI";
+import { DueCard } from "@/components/DueCard";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";
 import { db } from "@/lib/db";
@@ -62,6 +64,7 @@ export default function TodayPage() {
   return (
     <section className="view">
       <PageHeader title="Good morning, Madhavi" sub={formatDay(today)} />
+      {apps.length > 0 && <AlertsCard />}
       {apps.length === 0 ? (
         <EmptyState title="Start your job search here" text="Add a job, install the extension, or load sample data to look around. Everything stays in this browser until you sign in." />
       ) : (
@@ -101,6 +104,7 @@ export default function TodayPage() {
           </div>
           <div className="grid2">
             <div className="stackc">
+              <DueCard />
               <div className="card">
                 <h2>Next 7 days</h2>
                 {soon.length ? (
@@ -119,7 +123,7 @@ export default function TodayPage() {
                     ))}
                   </ul>
                 ) : (
-                  <p className="empty">All clear for today. Nice work.</p>
+                  <p className="empty">Nothing in the next 7 days.</p>
                 )}
               </div>
               <div className="card">

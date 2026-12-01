@@ -9,7 +9,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: "list",
-  use: { baseURL: remote ?? `http://localhost:${PORT}`, serviceWorkers: "allow" },
+  // Fixed timezone so reminder times are deterministic (QA rule 10).
+  use: { baseURL: remote ?? `http://localhost:${PORT}`, serviceWorkers: "allow", timezoneId: "Asia/Kolkata", locale: "en-IN" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: remote
     ? undefined

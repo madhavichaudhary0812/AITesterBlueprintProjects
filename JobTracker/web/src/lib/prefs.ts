@@ -26,6 +26,7 @@ export const DEFAULT_PREFS: Prefs = {
   quietEnd: "08:00",
   followUpStage: false,
   weeklyGoal: 10,
+  popups: true,
   rules: {
     followUp: true,
     deadline: true,
@@ -39,7 +40,8 @@ export const DEFAULT_PREFS: Prefs = {
 };
 
 export async function getPrefs(d: JobTrackerDb): Promise<Prefs> {
-  return (await d.prefs.get("prefs")) ?? DEFAULT_PREFS;
+  const stored = await d.prefs.get("prefs");
+  return stored ? { ...DEFAULT_PREFS, ...stored, rules: { ...DEFAULT_PREFS.rules, ...stored.rules } } : DEFAULT_PREFS;
 }
 
 export async function updatePrefs(d: JobTrackerDb, patch: Partial<Omit<Prefs, "id">>): Promise<void> {

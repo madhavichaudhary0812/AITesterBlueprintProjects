@@ -10,6 +10,7 @@ import { CLOSED_STAGES } from "@/lib/stages";
 import { SOURCE_NAMES } from "@/lib/sources";
 import type { Application, EmploymentType, LocationType, Priority, StageName } from "@/lib/types";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { JobExtras } from "./JobExtras";
 import { SourceIcon } from "./SourceIcon";
 import { useToast } from "./Toast";
 
@@ -266,6 +267,8 @@ function DrawerBody({ app, onClose }: { app: Application; onClose: () => void })
           Save
         </button>
       </form>
+
+      <JobExtras app={app} />
 
       <h3 style={{ marginTop: 18 }}>Activity timeline</h3>
       <ul className="tl">

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ConfirmDialog, type ConfirmButton } from "@/components/ConfirmDialog";
 import { ImportDialog } from "@/components/ImportDialog";
+import { NotificationSettings } from "@/components/NotificationSettings";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { db } from "@/lib/db";
@@ -178,7 +179,7 @@ export default function SettingsPage() {
 
         <div className="card">
           <h2>Notifications</h2>
-          <p className="hint">Notification channels are set up in milestone 3.</p>
+          <NotificationSettings />
         </div>
 
         <div className="card">

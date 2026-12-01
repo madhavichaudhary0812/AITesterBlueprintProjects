@@ -183,6 +183,17 @@ h3 { font-size: 18px; }
   .chk { list-style: none; padding: 0; margin: 0; }
   .chk li { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
   .chk li:first-child { border-top: 0; }
+  .alert { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: color-mix(in srgb, var(--rose) 18%, var(--panel)); border: 1px solid var(--rose); border-radius: 14px; padding: 14px 18px; margin-bottom: 18px; }
+  .alert p { margin: 2px 0 0; color: var(--mut); font-size: 13.5px; }
+  .due .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: end; }
+  .bellw { position: relative; }
+  .bellp { position: absolute; right: 0; top: 52px; width: min(340px, 86vw); z-index: 8; padding: 12px 16px; }
+  .bell .cnt { position: absolute; top: -6px; right: -6px; }
+  .note { font-size: 13px; color: var(--mut); margin: 14px 0 0; }
+  .inlineform { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .inlineform input:first-child { flex: 2 1 160px; }
+  .inlineform input[type="date"] { flex: 1 1 130px; width: auto; }
+  .chk li.done span { text-decoration: line-through; color: var(--mut); }
   .err { color: var(--red); font-size: 12.5px; font-weight: 600; }
   [aria-invalid="true"] { border-color: var(--red); }
 }

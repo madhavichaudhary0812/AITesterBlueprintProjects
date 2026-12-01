@@ -2,8 +2,9 @@
 
 import { useOnline } from "@/lib/hooks";
 import { useAppUI } from "./AppUI";
+import { Bell } from "./Bell";
 
-/** Top bar from the prototype. The bell arrives in milestone 3. */
+/** Top bar from the prototype: search, Offline badge, Add job, bell, account. */
 export function TopBar() {
   const online = useOnline();
   const { openAdd, query, setQuery } = useAppUI();
@@ -18,12 +19,7 @@ export function TopBar() {
         <button type="button" className="btn pri" id="addBtn" onClick={openAdd}>
           + Add job
         </button>
-        <button type="button" className="btn bell" aria-label="Notifications" disabled title="Coming in milestone 3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <path d="M6 16h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4z" />
-            <path d="M10 19a2 2 0 0 0 4 0" />
-          </svg>
-        </button>
+        <Bell />
         <div className="av" title="Guest">
           Guest
         </div>
