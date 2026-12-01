@@ -186,4 +186,6 @@ export interface Prefs {
   alertsSnoozedUntil?: string;
   /** Browser pop-ups on or off (the browser permission is separate). */
   popups: boolean;
+  /** Local time of the daily digest email (PRD module 4). */
+  digestTime: string;
 }

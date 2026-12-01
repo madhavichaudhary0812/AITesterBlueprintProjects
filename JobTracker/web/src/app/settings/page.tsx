@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ConfirmDialog, type ConfirmButton } from "@/components/ConfirmDialog";
+import { useAccount } from "@/components/Account";
 import { ImportDialog } from "@/components/ImportDialog";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { PageHeader } from "@/components/PageHeader";
@@ -28,6 +29,40 @@ export default function SettingsPage() {
   const [theme, setTheme] = useState<Theme>("light");
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [importFile, setImportFile] = useState<File | null>(null);
+  const { account, authAvailable, signIn, signOut, refresh } = useAccount();
+
+  const toggleEmail = async (on: boolean) => {
+    const r = await fetch("/api/account", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emailReminders: on }) });
+    if (r.ok) {
+      await refresh();
+      toast(on ? "Reminder emails are on." : "Reminder emails are off.");
+    } else toast("Couldn’t change reminder emails. Try again.");
+  };
+
+  const deleteAccount = () =>
+    setConfirm({
+      title: "Delete your account?",
+      body: "This removes every application, interview, contact, offer and reminder from the cloud and this browser, and revokes Google access. It can’t be undone.",
+      buttons: [
+        { label: "Keep account" },
+        {
+          label: "Delete everything",
+          primary: true,
+          onClick: async () => {
+            const r = await fetch("/api/account", { method: "DELETE" });
+            if (!r.ok) {
+              toast("Couldn’t delete the account. Try again.");
+              return;
+            }
+            await clearAllRecords(db);
+            await db.meta.clear();
+            await db.tombstones.clear();
+            await refresh();
+            toast("Your account and all its data were deleted.");
+          },
+        },
+      ],
+    });
   const stamp = () => new Date().toISOString().slice(0, 10);
 
   const backupJson = async () => {
@@ -85,15 +120,27 @@ export default function SettingsPage() {
       <div className="set">
         <div className="card">
           <h2>Account</h2>
-          <div className="rowx">
-            <div>
-              <b>Guest mode</b>
-              <p>Your data is only in this browser. Sign in with Google to back it up, use it on other devices and get Gmail reminders.</p>
+          {account ? (
+            <div className="rowx">
+              <div>
+                <b>Signed in as {account.email}</b>
+                <p>Data is backed up in the cloud and on this device, and syncs across your devices.</p>
+              </div>
+              <button type="button" className="btn" onClick={signOut}>
+                Sign out
+              </button>
             </div>
-            <button type="button" className="btn pri" disabled title="Coming in milestone 4">
-              Sign in with Google
-            </button>
-          </div>
+          ) : (
+            <div className="rowx">
+              <div>
+                <b>Guest mode</b>
+                <p>Your data is only in this browser. Sign in with Google to back it up, use it on other devices and get Gmail reminders.</p>
+              </div>
+              <button type="button" className="btn pri" onClick={signIn} disabled={!authAvailable} title={authAvailable ? undefined : "Sign-in isn’t set up on this server yet"}>
+                Sign in with Google
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="card">
@@ -167,6 +214,10 @@ export default function SettingsPage() {
               <input type="time" value={prefs.quietEnd} onChange={(e) => updatePrefs(db, { quietEnd: e.target.value })} />
             </label>
             <label>
+              Daily digest at
+              <input type="time" value={prefs.digestTime} onChange={(e) => updatePrefs(db, { digestTime: e.target.value })} />
+            </label>
+            <label>
               Timezone
               <select value={prefs.timezone} onChange={(e) => updatePrefs(db, { timezone: e.target.value })}>
                 {TIMEZONES.map((tz) => (
@@ -184,13 +235,41 @@ export default function SettingsPage() {
 
         <div className="card">
           <h2>Connected access</h2>
-          <p className="hint">Connected access is set up in milestone 4.</p>
+          {account ? (
+            <>
+              <div className="rowx">
+                <div>
+                  <b>Google sign-in</b>
+                  <p>Name, email and profile picture · since {formatDay(new Date(account.googleSince))}</p>
+                </div>
+                <button type="button" className="btn sm" onClick={signOut}>
+                  Sign out
+                </button>
+              </div>
+              <div className="rowx">
+                <div>
+                  <b>Reminder emails</b>
+                  <p>{account.emailAvailable ? `Sent to ${account.email} · one-click unsubscribe in every email` : "Email sending isn’t set up on this server yet"}</p>
+                </div>
+                <input type="checkbox" className="sw" aria-label="Reminder emails" checked={account.emailReminders && account.emailAvailable} disabled={!account.emailAvailable} onChange={(e) => toggleEmail(e.target.checked)} />
+              </div>
+            </>
+          ) : (
+            <p className="hint">Nothing connected. Sign in with Google to back up your data and get reminder emails.</p>
+          )}
+          <div className="rowx">
+            <div>
+              <b>Send from my Gmail · Google Calendar sync</b>
+              <p>Optional. Available after Google’s app review.</p>
+            </div>
+            <span className="chip gy">Later</span>
+          </div>
         </div>
 
         <div className="card">
           <h2>Your data</h2>
           <p className="hint" style={{ marginBottom: 8 }}>
-            Private by design: everything is stored in this browser (IndexedDB). Nothing is sent to a server until you sign in.
+            {account ? "Private by design: your data is stored in your account and in this browser. It is never shared or sold." : "Private by design: everything is stored in this browser (IndexedDB). Nothing is sent to a server until you sign in."}
           </p>
           <div className="rowx">
             <div>
@@ -214,7 +293,7 @@ export default function SettingsPage() {
           <div className="rowx">
             <div>
               <b>Back up</b>
-              <p>{prefs.lastBackupAt ? `Last backup: ${formatDay(new Date(prefs.lastBackupAt))}` : "Last backup: never · guests should back up regularly"}</p>
+              <p>{account ? "Cloud backup on. You can also download a copy." : prefs.lastBackupAt ? `Last backup: ${formatDay(new Date(prefs.lastBackupAt))}` : "Last backup: never · guests should back up regularly"}</p>
             </div>
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               <button type="button" className="btn" onClick={backupJson}>
@@ -253,7 +332,7 @@ export default function SettingsPage() {
               <b>Delete account</b>
               <p>Removes all cloud data and files and revokes Google access.</p>
             </div>
-            <button type="button" className="btn danger" disabled title="Coming in milestone 4">
+            <button type="button" className="btn danger" onClick={deleteAccount} disabled={!account} title={account ? undefined : "Sign in to delete your cloud account"}>
               Delete account
             </button>
           </div>

@@ -27,6 +27,7 @@ export const DEFAULT_PREFS: Prefs = {
   followUpStage: false,
   weeklyGoal: 10,
   popups: true,
+  digestTime: "09:00",
   rules: {
     followUp: true,
     deadline: true,

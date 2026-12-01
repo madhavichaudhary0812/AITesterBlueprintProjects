@@ -2,6 +2,7 @@
 
 import { useOnline } from "@/lib/hooks";
 import { useAppUI } from "./AppUI";
+import { AccountBanner, Avatar } from "./AccountBits";
 import { Bell } from "./Bell";
 
 /** Top bar from the prototype: search, Offline badge, Add job, bell, account. */
@@ -20,18 +21,9 @@ export function TopBar() {
           + Add job
         </button>
         <Bell />
-        <div className="av" title="Guest">
-          Guest
-        </div>
+        <Avatar />
       </div>
-      <div className="gbar">
-        <span>
-          <b>Guest mode</b> · your data is only in this browser. Sign in to back it up and get Gmail reminders.
-        </span>
-        <button type="button" className="btn sm pri" disabled title="Coming in milestone 4">
-          Sign in with Google
-        </button>
-      </div>
+      <AccountBanner />
     </>
   );
 }

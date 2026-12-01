@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { usePrefs } from "@/lib/hooks";
 import { updatePrefs } from "@/lib/prefs";
 import { notificationPermission } from "@/lib/reminderHooks";
+import { useAccount } from "./Account";
 import { requestAlerts } from "./AlertsCard";
 import { useToast } from "./Toast";
 
@@ -15,6 +16,13 @@ export function NotificationSettings() {
   const prefs = usePrefs();
   const toast = useToast();
   const [, bump] = useState(0);
+  const { account, refresh } = useAccount();
+  const emailOn = Boolean(account?.emailReminders && account.emailAvailable);
+  const toggleEmail = async (on: boolean) => {
+    const r = await fetch("/api/account", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emailReminders: on }) });
+    if (r.ok) await refresh();
+    toast(r.ok ? (on ? "Reminder emails are on." : "Reminder emails are off.") : "Couldn’t change reminder emails. Try again.");
+  };
   const perm = useSyncExternalStore(subscribe, notificationPermission, () => "default" as const);
 
   const turnOn = async () => {
@@ -37,9 +45,9 @@ export function NotificationSettings() {
       <div className="rowx">
         <div>
           <b>Email to Gmail</b>
-          <p>Sign in with Google to get reminder emails</p>
+          <p>{!account ? "Sign in with Google to get reminder emails" : account.emailAvailable ? `${account.email} · daily summary at ${prefs.digestTime}` : "Email sending isn’t set up on this server yet"}</p>
         </div>
-        <input type="checkbox" className="sw" checked={false} disabled aria-label="Email to Gmail" readOnly />
+        <input type="checkbox" className="sw" checked={emailOn} disabled={!account?.emailAvailable} aria-label="Email to Gmail" onChange={(e) => toggleEmail(e.target.checked)} />
       </div>
       <div className="rowx">
         <div>

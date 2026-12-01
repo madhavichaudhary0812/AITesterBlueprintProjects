@@ -59,7 +59,7 @@ export function notificationPermission(): NotificationPermission | "unsupported"
  * Keeps reminders in step with the data, and while the app is open shows a browser pop-up for
  * each newly due reminder (guests: in-browser engine; RICE-POT milestone 3).
  */
-export function useReminderEngine(): void {
+export function useReminderEngine(signedIn = false): void {
   const prefs = usePrefs();
   const now = useNow();
   const input = useLiveQuery(async () => {
@@ -71,8 +71,9 @@ export function useReminderEngine(): void {
 
   useEffect(() => {
     if (!input) return;
-    void reconcile(db, { ...input, prefs, now });
-  }, [input, prefs, now]);
+    // Signed-in users are backed up in the cloud, so the guest backup reminder is left out.
+    void reconcile(db, signedIn ? { ...input, firstUseAt: undefined, prefs: { ...prefs, lastBackupAt: undefined }, now } : { ...input, prefs, now });
+  }, [input, prefs, now, signedIn]);
 
   useEffect(() => {
     if (!input || !prefs.popups || notificationPermission() !== "granted") return;

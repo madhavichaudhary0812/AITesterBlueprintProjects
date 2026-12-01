@@ -1,0 +1,21 @@
+/** Which cloud features are configured. Without them the app stays guest-only (data in the browser). */
+export const features = {
+  get database() {
+    return Boolean(process.env.DATABASE_URL);
+  },
+  get auth() {
+    return Boolean(process.env.DATABASE_URL && process.env.AUTH_SECRET && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  },
+  get email() {
+    return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
+  },
+};
+
+export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
+
+/** Admins who may open /admin/status (comma separated emails). */
+export const adminEmails = () =>
+  (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);

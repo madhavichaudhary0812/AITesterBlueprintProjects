@@ -47,9 +47,18 @@ export interface CreateResult {
   interview?: Interview;
 }
 
-export async function createApplication(d: JobTrackerDb, input: ApplicationInput, opts: { interview?: { round: string; startsAt: string }; source?: "manual" | "import" } = {}): Promise<CreateResult> {
+export interface NewApplication {
+  app: Application;
+  stageEvent: StageEvent;
+  activity: ActivityEvent;
+  interview?: Interview;
+}
+
+type CreateOpts = { interview?: { round: string; startsAt: string }; source?: "manual" | "import" | "extension" };
+
+/** Pure: the records a new job creates (shared by the browser and the REST API). */
+export function buildApplication(input: ApplicationInput, sortOrder: number, opts: CreateOpts = {}): NewApplication {
   const now = nowIso();
-  const minOrder = (await d.applications.toArray()).reduce((m, a) => Math.min(m, a.sortOrder), 0);
   const app: Application = {
     ...input,
     ...base(),
@@ -59,14 +68,21 @@ export async function createApplication(d: JobTrackerDb, input: ApplicationInput
     tags: input.tags ?? [],
     priority: input.priority ?? 1,
     appliedAt: input.appliedAt ?? (setsAppliedDate(null, input.stage) ? now : undefined),
-    sortOrder: minOrder - 1,
+    sortOrder,
     lastActivityAt: now,
   };
+  const imported = opts.source === "import";
   const stageEvent: StageEvent = { ...base(), id: uid(), applicationId: app.id, fromStage: null, toStage: app.stage, changedAt: now };
-  const activity: ActivityEvent = { ...base(), id: uid(), applicationId: app.id, kind: opts.source === "import" ? "imported" : "created", detail: opts.source === "import" ? "Imported" : `Added to ${app.stage}`, at: now };
+  const activity: ActivityEvent = { ...base(), id: uid(), applicationId: app.id, kind: imported ? "imported" : "created", detail: imported ? "Imported" : `Added to ${app.stage}`, at: now };
   const interview: Interview | undefined = opts.interview
     ? { ...base(), id: uid(), applicationId: app.id, round: opts.interview.round, mode: "Video", startsAt: opts.interview.startsAt, interviewer: "", notes: "" }
     : undefined;
+  return { app, stageEvent, activity, interview };
+}
+
+export async function createApplication(d: JobTrackerDb, input: ApplicationInput, opts: CreateOpts = {}): Promise<CreateResult> {
+  const minOrder = (await d.applications.toArray()).reduce((m, a) => Math.min(m, a.sortOrder), 0);
+  const { app, stageEvent, activity, interview } = buildApplication(input, minOrder - 1, opts);
   await d.transaction("rw", [d.applications, d.stageEvents, d.activityEvents, d.interviews], async () => {
     await d.applications.add(app);
     await d.stageEvents.add(stageEvent);
@@ -76,21 +92,21 @@ export async function createApplication(d: JobTrackerDb, input: ApplicationInput
   return { app, interview };
 }
 
+/** Pure: the moved job and its stage event. Date applied is set when it leaves Wishlist (A1). */
+export function buildMove(app: Application, to: StageName): { next: Application; stageEvent: StageEvent } {
+  const now = nowIso();
+  const next: Application = { ...app, stage: to, appliedAt: app.appliedAt ?? (setsAppliedDate(app.stage, to) ? now : undefined), lastActivityAt: now, updatedAt: now };
+  return { next, stageEvent: { ...base(), id: uid(), applicationId: app.id, fromStage: app.stage, toStage: to, changedAt: now } };
+}
+
 /** Any stage can move to any other; every move is logged (PRD). Returns the previous record for Undo. */
 export async function moveApplication(d: JobTrackerDb, id: string, to: StageName): Promise<Application | undefined> {
   const app = await d.applications.get(id);
   if (!app || app.stage === to) return undefined;
-  const now = nowIso();
-  const next: Application = {
-    ...app,
-    stage: to,
-    appliedAt: app.appliedAt ?? (setsAppliedDate(app.stage, to) ? now : undefined),
-    lastActivityAt: now,
-    updatedAt: now,
-  };
+  const { next, stageEvent } = buildMove(app, to);
   await d.transaction("rw", [d.applications, d.stageEvents], async () => {
     await d.applications.put(next);
-    await d.stageEvents.add({ ...base(), id: uid(), applicationId: id, fromStage: app.stage, toStage: to, changedAt: now });
+    await d.stageEvents.add(stageEvent);
   });
   return app;
 }
@@ -113,27 +129,36 @@ const FIELD_LABELS: Partial<Record<keyof Application, string>> = {
   notes: "notes", nextAction: "next action", offerReplyBy: "offer reply-by date", reason: "reason",
 };
 
-/** Edits fields with the same validation as Add job. Stage changes go through moveApplication. */
-export async function updateApplication(d: JobTrackerDb, id: string, patch: Partial<Application>): Promise<FieldErrors> {
-  const app = await d.applications.get(id);
-  if (!app) return {};
-  const { stage: _stage, id: _id, ...rest } = patch;
-  void _stage;
-  void _id;
+/** Fields a client may edit (everything except identity, sync and computed fields). */
+const EDITABLE = new Set<keyof Application>(Object.keys(FIELD_LABELS) as (keyof Application)[]);
+
+/** Pure: applies an edit with the same validation as Add job. Unknown or read-only fields are ignored. */
+export function buildEdit(app: Application, patch: Partial<Application>): { errors: FieldErrors; next?: Application; activity?: ActivityEvent } {
+  const rest = Object.fromEntries(Object.entries(patch).filter(([k]) => EDITABLE.has(k as keyof Application))) as Partial<Application>;
   const next: Application = { ...app, ...rest };
   if (typeof next.company === "string") next.company = next.company.trim();
   if (typeof next.role === "string") next.role = next.role.trim();
   const errors = validateApplication(next);
-  if (hasErrors(errors)) return errors;
+  if (hasErrors(errors)) return { errors };
   const changed = (Object.keys(rest) as (keyof Application)[]).filter((k) => JSON.stringify(app[k]) !== JSON.stringify(next[k]));
-  if (!changed.length) return {};
+  if (!changed.length) return { errors: {} };
   const now = nowIso();
   next.updatedAt = now;
   next.lastActivityAt = now;
-  const labels = changed.map((k) => FIELD_LABELS[k] ?? k);
+  const onlyNotes = changed.length === 1 && changed[0] === "notes";
+  const activity: ActivityEvent = { ...base(), id: uid(), applicationId: app.id, kind: onlyNotes ? "note" : "edited", detail: onlyNotes ? "Notes updated" : `Edited ${changed.map((k) => FIELD_LABELS[k] ?? k).join(", ")}`, at: now };
+  return { errors: {}, next, activity };
+}
+
+/** Edits fields with the same validation as Add job. Stage changes go through moveApplication. */
+export async function updateApplication(d: JobTrackerDb, id: string, patch: Partial<Application>): Promise<FieldErrors> {
+  const app = await d.applications.get(id);
+  if (!app) return {};
+  const { errors, next, activity } = buildEdit(app, patch);
+  if (hasErrors(errors) || !next || !activity) return errors;
   await d.transaction("rw", [d.applications, d.activityEvents], async () => {
     await d.applications.put(next);
-    await d.activityEvents.add({ ...base(), id: uid(), applicationId: id, kind: changed.length === 1 && changed[0] === "notes" ? "note" : "edited", detail: changed.length === 1 && changed[0] === "notes" ? "Notes updated" : `Edited ${labels.join(", ")}`, at: now });
+    await d.activityEvents.add(activity);
   });
   return {};
 }

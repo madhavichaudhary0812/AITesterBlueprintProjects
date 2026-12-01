@@ -2,6 +2,7 @@
 
 import { SerwistProvider } from "@serwist/turbopack/react";
 import type { ReactNode } from "react";
+import { AccountProvider } from "./Account";
 import { AppUIProvider } from "./AppUI";
 import { ReminderEngine } from "./ReminderEngine";
 import { Sidebar } from "./Sidebar";
@@ -14,6 +15,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"} reloadOnOnline={false}>
       <ToastProvider>
+        <AccountProvider>
         <AppUIProvider>
           <div className="app">
             <Sidebar />
@@ -25,6 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <UpdatePrompt />
           <ReminderEngine />
         </AppUIProvider>
+        </AccountProvider>
       </ToastProvider>
     </SerwistProvider>
   );

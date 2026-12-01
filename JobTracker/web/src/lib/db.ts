@@ -25,7 +25,23 @@ export type JobTrackerDb = Dexie & {
   goals: EntityTable<Goal, "id">;
   prefs: EntityTable<Prefs, "id">;
   reminders: EntityTable<Reminder, "id">;
+  /** Local-only sync bookkeeping (never synced). */
+  meta: EntityTable<MetaEntry, "key">;
+  tombstones: EntityTable<Tombstone, "key">;
 };
+
+export interface MetaEntry {
+  key: string;
+  value: string;
+}
+
+/** A record deleted in this browser that the server has not heard about yet. */
+export interface Tombstone {
+  key: string;
+  table: string;
+  id: string;
+  deletedAt: string;
+}
 
 /**
  * Boolean fields (isSample, deleted) are not indexed: IndexedDB cannot use
@@ -49,6 +65,10 @@ export function createDb(name = "job-tracker"): JobTrackerDb {
   });
   db.version(3).stores({
     reminders: "id, type, targetId, applicationId, dueAt, status",
+  });
+  db.version(4).stores({
+    meta: "key",
+    tombstones: "key",
   });
   return db;
 }

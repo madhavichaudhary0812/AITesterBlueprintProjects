@@ -117,25 +117,30 @@ const base = () => ({ updatedAt: nowIso(), deleted: false, isSample: false });
  * Done, snoozed and cancelled reminders keep their state.
  */
 export async function reconcile(d: JobTrackerDb, input: EngineInput): Promise<void> {
-  const want = desiredReminders(input);
-  const wantIds = new Set(want.map((w) => w.id));
   await d.transaction("rw", [d.reminders], async () => {
-    const stored = await d.reminders.toArray();
-    const byId = new Map(stored.map((r) => [r.id, r]));
-    const puts: Reminder[] = [];
-    for (const w of want) {
-      const r = byId.get(w.id);
-      if (!r) puts.push({ ...base(), ...w, status: "pending" });
-      else if (r.status === "pending" && r.dueAt !== w.dueAt) puts.push({ ...r, dueAt: w.dueAt, updatedAt: nowIso() });
-      else if (r.status === "cancelled") puts.push({ ...r, status: "pending", dueAt: w.dueAt, updatedAt: nowIso() });
-    }
-    for (const r of stored) {
-      if (GENERATED.has(r.type) && !wantIds.has(r.id) && (r.status === "pending" || r.status === "snoozed")) puts.push({ ...r, status: "cancelled", updatedAt: nowIso() });
-    }
-    syncTaskReminders(input, stored, puts);
-    syncBackupReminder(input, stored, puts);
+    const puts = planReconcile(await d.reminders.toArray(), input);
     if (puts.length) await d.reminders.bulkPut(puts);
   });
+}
+
+/** Pure part of reconcile, shared by the browser (IndexedDB) and the server (Postgres). Returns the records to write. */
+export function planReconcile(stored: Reminder[], input: EngineInput): Reminder[] {
+  const want = desiredReminders(input);
+  const wantIds = new Set(want.map((w) => w.id));
+  const byId = new Map(stored.map((r) => [r.id, r]));
+  const puts: Reminder[] = [];
+  for (const w of want) {
+    const r = byId.get(w.id);
+    if (!r) puts.push({ ...base(), ...w, status: "pending" });
+    else if (r.status === "pending" && r.dueAt !== w.dueAt) puts.push({ ...r, dueAt: w.dueAt, updatedAt: nowIso() });
+    else if (r.status === "cancelled") puts.push({ ...r, status: "pending", dueAt: w.dueAt, updatedAt: nowIso() });
+  }
+  for (const r of stored) {
+    if (GENERATED.has(r.type) && !wantIds.has(r.id) && (r.status === "pending" || r.status === "snoozed")) puts.push({ ...r, status: "cancelled", updatedAt: nowIso() });
+  }
+  syncTaskReminders(input, stored, puts);
+  syncBackupReminder(input, stored, puts);
+  return puts;
 }
 
 /** Tasks with a due date get one reminder at the reminder time on that day; done tasks cancel it. */
