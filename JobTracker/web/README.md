@@ -36,7 +36,10 @@ npm run lint
 npm test               # Vitest unit tests
 npx playwright install chromium   # once
 npm run test:e2e       # Playwright, builds and serves on port 3100
+BASE_URL=https://jobtracker-phi-gold.vercel.app npm run test:e2e   # same tests against the live site
 ```
+
+Live site: https://jobtracker-phi-gold.vercel.app (Vercel project `jobtracker`, Root Directory `JobTracker/web`, deploys from `main`).
 
 ## Deploy to Vercel (later)
 
