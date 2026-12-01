@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job Tracker By Madhavi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work, but warm: a calm studio notebook for a job search
+   IDEA a personal job-search CRM: today's to-do list sitting on a pipeline board
+   PICTURE the working app itself, opening on Today with live reminders
+   COLOUR the person's palette: cream #FAF6F2 ground, sand #DED1BD, rose #D49E8D, gold #B08401, brown #683B2B sidebar and ink
+   TYPE Cormorant Garamond 700 for headings + Manrope for text
+   LAYOUT sidebar + main on laptop; under 760px the sidebar becomes a scrolling tab row */
+:root{color-scheme:light;--bg:light-dark(#ffffff,#2a1913);--panel:light-dark(#ffffff,#36221a);--soft:light-dark(#F8F4EF,#40291f);--line:light-dark(#ECE4DA,#5a3d30);--ink:light-dark(#3b2219,#f6ede4);--mut:light-dark(#8a6f62,#cdb6a6);--mag:light-dark(#683B2B,#D49E8D);--on:light-dark(#FAF6F2,#2a1913);--gold:#B08401;--rose:#D49E8D;--sand:#DED1BD;--blu:light-dark(#2563c9,#9cc0ff);--vio:light-dark(#7444c4,#c9b0ff);--amb:light-dark(#b86e00,#f5bd5c);--te:light-dark(#0b8079,#6fdcd2);--grn:light-dark(#22804a,#86dca5);--red:light-dark(#c63a2b,#ff9d8f);--gry:light-dark(#8a7d72,#c4b6aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-theme=system]{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em;margin:0;font-weight:700}
+h1{font-size:clamp(30px,3.4vw,42px);line-height:1.05}
+h2{font-size:22px;margin-bottom:12px}
+h3{font-size:18px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100%}
+.side{background:#683B2B;color:#FAF6F2;padding:18px 14px;display:flex;flex-direction:column;gap:1px;overflow:auto}
+.brand{font:700 22px/1.1 'Cormorant Garamond',Georgia,serif;padding:4px 12px 16px}
+.brand small{display:block;font:500 12.5px Manrope,sans-serif;color:#DED1BD;margin-top:4px}
+.side a{color:#F3E7DA;text-decoration:none;padding:0 12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;min-height:38px;font-weight:500}
+.side a:hover{background:#7a4735}
+.side a.on{background:#FAF6F2;color:#683B2B;font-weight:700}
+.side .grp{font-size:12px;color:#D49E8D;padding:12px 12px 4px}
+.cnt{background:var(--gold);color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:1px 8px}
+.goal{margin-top:auto;padding:14px 12px 4px;border-top:1px solid #85503e}
+.goal b{font-size:13.5px}.goal p{margin:6px 0 0;color:#DED1BD;font-size:13px}
+.track{height:8px;background:#85503e;border-radius:99px;margin-top:8px}.track i{display:block;height:100%;background:var(--gold);border-radius:99px}
+main{overflow:auto;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;gap:10px;align-items:center;padding:12px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+.top .search{flex:1;max-width:420px}
+.sp{flex:1}
+.gbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px clamp(16px,3vw,32px);background:color-mix(in srgb,var(--sand) 35%,#fff);border-bottom:1px solid var(--line);font-size:14px}
+.gbar b{font-weight:700}
+.view{padding:clamp(16px,3vw,32px);display:none}.view.on{display:block}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+.sub{color:var(--mut);margin:4px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 2px rgb(104 59 43/.05)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.stackc{display:grid;gap:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.tile{padding:14px 16px}.tile span{color:var(--mut);font-size:13px}.tile .n{font:800 26px/1.2 Manrope,sans-serif;margin-top:4px;white-space:nowrap}.tile .n small{font-size:15px;color:var(--mut);font-weight:600}
+.stiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:18px}.stile{all:unset;box-sizing:border-box;cursor:pointer;border-radius:14px;padding:12px 14px;background:color-mix(in srgb,currentColor 9%,#fff);border:1px solid color-mix(in srgb,currentColor 25%,transparent);display:grid;gap:2px}.stile:hover{background:color-mix(in srgb,currentColor 15%,#fff)}.stile:focus-visible{outline:3px solid var(--gold)}.stile b{font:800 26px/1.1 Manrope,sans-serif;font-variant-numeric:lining-nums tabular-nums}.stile span{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--ink)}.stile i{width:26px;height:26px;border-radius:8px;background:currentColor;opacity:.9;display:block;margin-bottom:6px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:14px;font-size:14px;color:var(--mut)}.kpis b{color:var(--ink);font:800 18px Manrope,sans-serif;margin-right:4px}
+.alert{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--rose) 18%,var(--panel));border:1px solid var(--rose);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.alert p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.chip{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap;background:color-mix(in srgb,currentColor 13%,transparent)}
+.bl{color:var(--blu)}.vi{color:var(--vio)}.am{color:var(--amb)}.gr{color:var(--grn)}.te{color:var(--te)}.rd{color:var(--red)}.gy{color:var(--gry)}.dk{color:var(--mut)}.mg{color:var(--gold)}
+.si{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;background:var(--gry)}
+.btn{font:600 14px Manrope,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:0 14px;min-height:40px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--mag);border-color:var(--mag);color:var(--on)}.btn.pri:hover{background:color-mix(in srgb,var(--mag) 88%,#000)}
+.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mut)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:16px Manrope,sans-serif;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0 12px;width:100%}
+textarea{padding:10px 12px;min-height:80px}
+input[type=checkbox]:not(.sw){width:20px;min-height:20px;height:20px;accent-color:var(--gold)}
+label{font-size:13.5px;font-weight:600;display:grid;gap:5px}
+ul.due{list-style:none;margin:0;padding:0}
+.due li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
+.due li:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;background:currentColor}
+.due b{font-weight:600}.due .s{color:var(--mut);font-size:13.5px}
+.due .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.link{all:unset;cursor:pointer;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.iv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.iv:first-of-type{border-top:0}
+.when{background:var(--soft);border-radius:10px;padding:6px 10px;text-align:center;font-weight:700;line-height:1.15;white-space:nowrap}
+.when small{display:block;font-weight:500;color:var(--mut);font-size:12.5px}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(236px,1fr);gap:14px;overflow-x:auto;padding-bottom:10px;height:max(420px,calc(100vh - 330px))}
+.col{overflow-y:auto;background:var(--soft);border-top:4px solid currentColor;border-radius:14px;padding:12px;min-height:460px}
+.col.over{outline:2px dashed var(--gold);outline-offset:-2px}
+.col h3{display:flex;justify-content:space-between;padding:2px 4px 0}.col>*{color:var(--ink)}.col h3 span:last-child{font:800 14px Manrope,sans-serif;color:var(--mut)}.col .desc{color:var(--mut)}
+.col .desc{font-size:12.5px;color:var(--mut);padding:0 4px}
+.kc{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gry);border-radius:12px;padding:12px;margin-top:10px;cursor:grab;position:relative}.kc.mg{border-left-color:var(--gold)}.kc.bl{border-left-color:var(--blu)}.kc.vi{border-left-color:var(--vio)}.kc.te{border-left-color:var(--te)}.kc.gr{border-left-color:var(--grn)}.kc.rd{border-left-color:var(--red)}.kc.am{border-left-color:var(--amb)}.kc .lk{position:absolute;top:10px;right:10px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--mut)}.kc .lk:hover{background:var(--soft);color:var(--ink)}.kc .cv{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--mut)}.kc b{padding-right:28px}
+.kc:hover{border-color:var(--mut)}
+.kc.drag{opacity:.4}
+.kc b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc .r{color:var(--mut);font-size:13.5px;margin:2px 0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kc .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);white-space:nowrap}
+th button{all:unset;cursor:pointer;font-weight:700}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}.filters input{max-width:300px}.filters select{max-width:190px}
+.fun .row{display:grid;grid-template-columns:110px minmax(0,1fr) 120px;gap:12px;align-items:center;margin:10px 0}
+.fun .b{font-variant-numeric:lining-nums;height:36px;background:var(--rose);color:#3b2219 !important;border-radius:8px;display:flex;align-items:center;padding-left:12px;color:#fff;font-weight:700;min-width:44px}
+.fun .row:first-child .b{background:#683B2B;color:#FAF6F2 !important}.fun .row:last-child .b{background:var(--gold);color:#fff !important}
+.fun .pc{color:var(--mut);font-size:13.5px;text-align:right;white-space:nowrap}
+.bar{height:10px;background:var(--soft);border-radius:99px;min-width:60px}.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.weeks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end;height:190px;position:relative;margin-top:8px;border-bottom:1px solid var(--line)}
+.weeks .w{display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:4px;font-size:13px;font-weight:700}
+.weeks .w i{display:block;width:70%;max-width:48px;background:var(--rose);border-radius:6px 6px 0 0}
+.weeks .w:last-child i{background:var(--gold)}
+.goalline{position:absolute;left:0;right:0;border-top:2px dashed var(--mag)}
+.goalline span{position:absolute;right:0;top:-22px;font-size:12.5px;color:var(--mag);font-weight:700;background:var(--panel);padding:0 4px}
+.wl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;text-align:center;color:var(--mut);font-size:12.5px;margin-top:6px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .h{font-size:12.5px;color:var(--mut);font-weight:700;padding:0 6px}
+.cal .d{min-height:96px;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--panel);display:flex;flex-direction:column;gap:3px}
+.cal .d.x{border:0;background:transparent}
+.cal .d.t{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 6%,var(--panel))}
+.cal .d>b{font-size:13px}
+.cal .e{font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,currentColor 13%,transparent)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;font-size:13px;color:var(--mut)}
+.set{display:grid;gap:18px;max-width:880px}
+.rowx{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+.rowx:first-of-type{border-top:0}
+.rowx p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.sw{appearance:none;width:46px;height:26px;min-height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;padding:0;border:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:var(--grn)}.sw:checked::after{left:23px}
+.sw:disabled{opacity:.5;cursor:not-allowed}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.drawer{position:fixed;right:0;top:0;height:100%;width:min(460px,100%);background:var(--panel);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .2s;z-index:30;overflow:auto;padding:22px;box-shadow:-12px 0 30px rgb(104 59 43/.15)}
+.drawer.on{transform:none}
+.kv{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 12px;margin:16px 0;font-size:14.5px}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.tl{list-style:none;padding:0;margin:8px 0 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 12px 16px}.tl li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--rose)}
+.tl li:last-child::before{background:var(--gold)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(160%);background:#683B2B;color:#FAF6F2;padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:40;transition:transform .2s;max-width:calc(100% - 32px)}
+.toast.on{transform:translateX(-50%)}
+.toast button{all:unset;cursor:pointer;color:#f2c94c;font-weight:700}
+.bellw{position:relative}
+.bellp{position:absolute;right:0;top:48px;width:min(340px,86vw);display:none;z-index:8;padding:12px 16px}
+.bellp.on{display:block}
+.bell{width:42px;padding:0;justify-content:center;position:relative}
+.bell .cnt{position:absolute;top:-6px;right:-6px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--sand);color:#683B2B;display:grid;place-items:center;font-weight:700;flex:none;font-size:12px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:22px;width:min(580px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgb(59 34 25/.45)}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.fgrid .full{grid-column:1/-1}
+details.more{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+details.more summary{cursor:pointer;font-weight:700;font-size:14px}
+.hint{font-size:13px;color:var(--mut);margin:0}
+.ext{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.page{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.page .bar2{background:var(--soft);padding:10px 14px;font-size:13px;color:var(--mut);display:flex}
+.page .bar2 span{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:3px 12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page .body{padding:22px}
+.page mark{background:color-mix(in srgb,var(--rose) 45%,transparent);color:inherit;border-radius:4px;padding:0 2px}
+.pop{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);box-shadow:0 10px 30px rgb(0 0 0/.12)}
+.pop .fgrid{grid-template-columns:1fr}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+.empty{color:var(--mut);padding:18px 0}
+.emptyc{text-align:center;padding:40px 16px}
+.chk{list-style:none;padding:0;margin:0}.chk li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.chk li:first-child{border-top:0}.chk li.done span{text-decoration:line-through;color:var(--mut)}
+kbd{font:600 13px Manrope,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;background:var(--soft)}
+.ring{--p:0;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--sand) 0);display:grid;place-items:center;flex:none}
+.ring span{width:74px;height:74px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font:800 20px Manrope,sans-serif}
+@media(max-width:1000px){.grid2,.ext{grid-template-columns:1fr}}
+@media(max-width:760px){
+body{overflow:auto}
+.app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.side{flex-direction:row;padding:8px 10px;gap:4px;overflow-x:auto}
+.brand,.goal,.side .grp{display:none}
+.side a{flex:none}
+.top .search{display:none}
+.fgrid{grid-template-columns:1fr}
+.cal .d{min-height:64px}.cal .e{font-size:10.5px;padding:0 3px}
+.kv{grid-template-columns:110px minmax(0,1fr)}
+.fun .row{grid-template-columns:86px minmax(0,1fr) 90px}
+}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-weight:600}}
+@media(prefers-reduced-motion:reduce){.drawer,.toast,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side" aria-label="Main">
+  <div class="brand">Job Tracker By Madhavi<small>Prototype · sample data</small></div>
+  <a href="#today" data-v="today">Today <span class="cnt" id="navDue">0</span></a>
+  <a href="#board" data-v="board">Board</a>
+  <a href="#table" data-v="table">Table</a>
+  <a href="#followups" data-v="followups">Follow-ups</a>
+  <a href="#calendar" data-v="calendar">Calendar</a>
+  <a href="#insights" data-v="insights">Insights</a>
+  <a href="#goals" data-v="goals">Goals</a>
+  <div class="grp">Details</div>
+  <a href="#interviews" data-v="interviews">Interviews</a>
+  <a href="#companies" data-v="companies">Companies</a>
+  <a href="#contacts" data-v="contacts">Contacts</a>
+  <a href="#resumes" data-v="resumes">Resumes</a>
+  <a href="#offers" data-v="offers">Offers</a>
+  <div class="grp">App</div>
+  <a href="#preferences" data-v="preferences">Settings</a>
+  <a href="#extension" data-v="extension">Extension</a>
+  <div class="goal"><b>Weekly goal</b><div class="track"><i id="goalBar"></i></div><p id="goalTxt"></p></div>
+</nav>
+<main>
+  <div class="top">
+    <input class="search" id="q" type="search" placeholder="Search company or role  ( / )" aria-label="Search applications">
+    <span class="sp"></span>
+    <span class="chip rd" id="offB" hidden>Offline</span>
+    <button class="btn pri" id="addBtn">+ Add job</button>
+    <div class="bellw">
+      <button class="btn bell" id="bellBtn" aria-label="Notifications"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16h12l-1.5-2V10a4.5 4.5 0 0 0-9 0v4z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg><span class="cnt" id="bellCnt">0</span></button>
+      <div class="card bellp" id="bellP"></div>
+    </div>
+    <div class="av" id="av" title="Guest">Guest</div>
+  </div>
+  <div class="gbar" id="gbar"></div>
+
+  <section class="view" id="v-today">
+    <div class="head"><div><h1>Good morning, Madhavi</h1><p class="sub" id="todaySub"></p></div></div>
+    <div class="alert" id="alertCard"><div><b>Get a pop-up when a follow-up or interview is due</b><p>Your browser will ask for permission next. You can turn it off any time in Settings.</p></div><div style="display:flex;gap:8px"><button class="btn pri" id="alertYes">Turn on alerts</button><button class="btn ghost" id="alertNo">Not now</button></div></div>
+    <div id="todayBody"></div>
+  </section>
+
+  <section class="view" id="v-board">
+    <div class="head"><div><h1>Board</h1><p class="sub">Drag a card to another stage, or focus a card and press ← → to move it.</p></div><label style="min-width:170px">Sort<select id="bSort"><option value="manual">Manual</option><option value="new">Newest first</option><option value="old">Oldest first</option></select></label></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="cols" id="cols"></div>
+  </section>
+
+  <section class="view" id="v-table">
+    <div class="head"><div><h1>All applications</h1><p class="sub" id="tblSub"></p></div><button class="btn" id="expBtn">Copy as CSV</button></div>
+    <div class="filters"><input id="tq" type="search" placeholder="Filter by company, role or source" aria-label="Filter table"><select id="ts" aria-label="Stage filter"><option value="">All stages</option></select><select id="tw" aria-label="Work mode filter"><option value="">Any work mode</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select><select id="te" aria-label="Employment type filter"><option value="">Any type</option><option>Full-time</option><option>Contract</option><option>Internship</option><option>Part-time</option></select><select id="tr" aria-label="Applied date range"><option value="">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div>
+    <div class="scroll"><table class="stack" id="tbl"></table></div>
+  </section>
+
+  <section class="view" id="v-followups">
+    <div class="head"><div><h1>Follow-ups</h1><p class="sub">Created automatically 7 and 14 days after you apply. Complete, reschedule or open the job.</p></div></div>
+    <div id="fuBody" class="stackc"></div>
+  </section>
+
+  <section class="view" id="v-calendar">
+    <div class="head"><div><h1>December 2026</h1><p class="sub">Deadlines, follow-ups, interviews and offer decisions.</p></div></div>
+    <div class="cal" id="cal"></div>
+    <div class="legend"><span class="rd">● Deadline</span><span class="am">● Follow-up</span><span class="bl">● Interview</span><span class="gr">● Offer decision</span></div>
+  </section>
+
+  <section class="view" id="v-insights">
+    <div class="head"><div><h1 id="insTitle"></h1><p class="sub">All applications so far · sample data</p></div></div>
+    <div id="insBody"></div>
+  </section>
+
+  <section class="view" id="v-goals">
+    <div class="head"><div><h1>My goals</h1><p class="sub">What you’re aiming for, and how far along you are.</p></div></div>
+    <div class="grid2">
+      <div class="card"><h2>Target</h2><div class="two">
+        <label>Target role<input id="gRole"></label>
+        <label>Target salary<input id="gCtc"></label>
+        <label>Work preference<select id="gPref"><option>Remote</option><option>Hybrid</option><option>On-site</option><option>Any</option></select></label>
+        <label>Applications per week<input id="gWeek" type="number" min="1" max="50"></label>
+      </div></div>
+      <div class="card"><div style="display:flex;gap:16px;align-items:center;margin-bottom:10px"><div class="ring" id="gRing"><span id="gPct">0%</span></div><div><h2 style="margin:0">Goals checklist</h2><p class="sub" id="gSub"></p></div></div><ul class="chk" id="gList"></ul>
+        <form id="gAdd" style="display:flex;gap:8px;margin-top:12px"><input id="gNew" placeholder="Add a goal, e.g. 3 mock interviews" aria-label="New goal"><button class="btn">Add</button></form></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-interviews">
+    <div class="head"><div><h1>Interviews</h1><p class="sub">Every round, with prep notes, result and next step.</p></div></div>
+    <div class="scroll"><table class="stack" id="ivT"></table></div>
+  </section>
+
+  <section class="view" id="v-companies">
+    <div class="head"><div><h1>Companies</h1><p class="sub">Research notes and every application at each company.</p></div></div>
+    <div class="scroll"><table class="stack" id="coT"></table></div>
+  </section>
+
+  <section class="view" id="v-contacts">
+    <div class="head"><div><h1>Contacts</h1><p class="sub">Recruiters and referrers, with reminders to stay in touch.</p></div></div>
+    <div class="scroll"><table class="stack" id="ctT"></table></div>
+  </section>
+
+  <section class="view" id="v-resumes">
+    <div class="head"><div><h1 id="cvTitle">Resume library</h1><p class="sub">Which version you sent where, and which one gets replies.</p></div></div>
+    <div class="scroll"><table class="stack" id="cvT"></table></div>
+  </section>
+
+  <section class="view" id="v-offers">
+    <div class="head"><div><h1 id="offTitle">Offers</h1><p class="sub">Side by side. Amounts in lakhs per year (LPA).</p></div></div>
+    <div class="scroll"><table id="offT"></table></div>
+  </section>
+
+  <section class="view" id="v-preferences">
+    <div class="head"><div><h1>Settings</h1><p class="sub">Account, reminders, notifications, connected access and your data.</p></div></div>
+    <div class="set">
+      <div class="card"><h2>Account</h2><div id="acct"></div></div>
+      <div class="card"><h2>Appearance and board</h2>
+        <div class="rowx"><div><b>Theme</b><p>Remembered on this device.</p></div><select id="theme" style="max-width:180px"><option value="">Light</option><option value="dark">Dark</option><option value="system">Follow system</option></select></div>
+        <div class="rowx"><div><b>Follow-up stage on the board</b><p>Adds a “Follow-up” column for jobs where you pinged a recruiter or referral.</p></div><input type="checkbox" class="sw" id="fuStage" aria-label="Follow-up stage"></div>
+      </div>
+      <div class="card"><h2>Reminder rules</h2><div id="rules"></div></div>
+      <div class="card"><h2>Timing</h2><div class="two">
+        <label>Reminder time<input type="time" id="remT" value="09:00"></label>
+        <label>Quiet hours from<input type="time" id="qFrom" value="22:00"></label>
+        <label>Quiet hours to<input type="time" id="qTo" value="08:00"></label>
+        <label>Timezone<select id="tz"><option>Asia/Kolkata</option><option>Europe/London</option><option>America/New_York</option></select></label>
+      </div></div>
+      <div class="card"><h2>Notifications</h2><div id="chan"></div></div>
+      <div class="card"><h2>Connected access</h2><div id="access"></div></div>
+      <div class="card"><h2>Your data</h2>
+        <p class="hint" id="privNote" style="margin-bottom:8px"></p>
+        <div class="rowx"><div><b>Import CSV or JSON backup</b><p>CSV: preview and map columns. JSON: choose merge or replace.</p></div><label class="btn" style="display:inline-flex">Choose file<input type="file" id="imp" accept=".csv,.json,text/csv,application/json" style="display:none"></label></div>
+        <div class="rowx"><div><b>Back up</b><p id="bkNote">Last backup: never</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="expJ">Copy JSON backup</button><button class="btn" id="exp2">Copy CSV</button></div></div>
+        <div class="rowx"><div><b>Sample data</b><p>Sample records are tagged, so removing them never touches your own.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="loadS">Load sample data</button><button class="btn" id="rmS">Remove sample data</button></div></div>
+        <div class="rowx"><div><b>Clear all records</b><p>Deletes every application in this browser. Back up first.</p></div><button class="btn" id="clrBtn" style="color:var(--red)">Clear all records</button></div>
+        <div class="rowx"><div><b>Delete account</b><p>Removes all cloud data and files and revokes Google access.</p></div><button class="btn" id="delBtn" style="color:var(--red)">Delete account</button></div>
+      </div>
+      <p class="hint">Keyboard: <kbd>N</kbd> new job · <kbd>/</kbd> search · <kbd>?</kbd> all shortcuts</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-extension">
+    <div class="head"><div><h1>Chrome extension</h1><p class="sub">Save a job from any site. The form fills itself, and you check it before saving.</p></div></div>
+    <div class="ext">
+      <div class="page"><div class="bar2"><span>boards.greenhouse.io/northwind/jobs/2231</span></div>
+        <div class="body"><p class="hint">Example job page</p><h2 style="font-size:26px;margin:6px 0 4px">Operations Analyst</h2><p style="margin:0 0 14px"><b>Northwind Logistics</b> · Bengaluru · Hybrid · Full-time</p>
+        <p>Salary: <mark>₹9–12 LPA</mark> · Apply by <b>15 December 2026</b></p>
+        <p>You will analyse delivery data, build weekly dashboards and work with city teams to cut late deliveries. 2+ years with SQL and spreadsheets.</p>
+        <p class="hint">Highlighted text can be sent to any field: right-click → “Use as salary”.</p></div></div>
+      <div class="pop"><div style="display:flex;justify-content:space-between;align-items:center"><b>Save job</b><span class="chip gr">Source: Greenhouse</span></div>
+        <div class="fgrid">
+          <label>Company<input id="xCo" value="Northwind Logistics"></label>
+          <label>Role<input id="xRole" value="Operations Analyst"></label>
+          <label>Salary<input id="xSal" value="₹9–12 LPA"></label>
+          <label>Apply by<input id="xDl" type="date" value="2026-12-15"></label>
+          <label>Stage<select id="xSt"><option>Wishlist</option><option>Applied</option></select></label>
+        </div>
+        <button class="btn pri" id="xSave" style="width:100%;justify-content:center">Save to tracker</button>
+        <p class="note">Signed in: due alerts appear as Chrome pop-ups even when the tracker is closed. Guest: jobs save into this browser’s copy.</p></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Application details"></aside>
+
+<dialog id="addDlg"><form id="addF">
+  <h2>Add a job</h2>
+  <p class="hint">Only company and role are required. Press <kbd>N</kbd> any time.</p>
+  <div class="fgrid">
+    <label class="full">Job link<input id="fUrl" type="url" placeholder="Paste a LinkedIn, Naukri, Greenhouse… link"></label>
+    <label>Company *<input id="fCo" required></label>
+    <label>Role *<input id="fRole" required></label>
+    <label>Source<select id="fSrc"></select></label>
+    <label>Stage<select id="fSt"><option>Wishlist</option><option>Applied</option></select></label>
+    <label>Work mode<select id="fLoc"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></label>
+    <label>Employment type<select id="fEmp"><option>Full-time</option><option>Contract</option><option>Internship</option><option>Part-time</option></select></label>
+    <label>Resume used<input id="fCv" list="cvList" placeholder="Pick or type"></label>
+    <label>Salary<input id="fSal" placeholder="₹25–30 LPA or $150–180K"></label>
+    <label>Apply by<input id="fDl" type="date"></label>
+    <details class="more"><summary>Add an interview round</summary><div class="fgrid" style="margin-bottom:0"><label>Round<select id="fRound"><option>HR screen</option><option>Technical</option><option>Manager</option><option>Final</option></select></label><label>Date and time<input id="fWhen" type="datetime-local"></label></div></details>
+  </div>
+  <datalist id="cvList"></datalist>
+  <p class="hint" id="fMsg"></p>
+  <div style="display:flex;gap:8px;justify-content:end;margin-top:12px"><button class="btn ghost" type="button" id="addCancel">Cancel</button><button class="btn pri" type="submit">Save job</button></div>
+</form></dialog>
+
+<dialog id="cfmDlg"><h2 id="cfmT"></h2><p id="cfmP"></p><div style="display:flex;gap:8px;justify-content:end;flex-wrap:wrap;margin-top:12px" id="cfmB"></div></dialog>
+
+<dialog id="keyDlg"><h2>Keyboard shortcuts</h2><ul class="chk">
+<li><kbd>N</kbd><span>Add a new job</span></li><li><kbd>/</kbd><span>Search</span></li><li><kbd>?</kbd><span>Show this list</span></li><li><kbd>←</kbd> <kbd>→</kbd><span>Move the focused card to the previous or next stage</span></li><li><kbd>Enter</kbd><span>Open the focused card</span></li><li><kbd>Esc</kbd><span>Close a panel</span></li></ul>
+<div style="text-align:right;margin-top:12px"><button class="btn" id="keyX">Close</button></div></dialog>
+
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="toastU">Undo</button></div>
+
+<script>
+{
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const TODAY='2026-12-02';
+const pad=n=>String(n).padStart(2,'0');
+const dt=s=>{const p=s.slice(0,10).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])};
+const iso=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+const add=(s,n)=>{const x=dt(s);x.setDate(x.getDate()+n);return iso(x)};
+const gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const sd=s=>{const x=dt(s);return x.getDate()+' '+MON[x.getMonth()]};
+const fd=s=>{const x=dt(s);return WD[x.getDay()]+' '+x.getDate()+' '+MON[x.getMonth()]};
+const tm=s=>s.slice(11,16);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const LAD=['Wishlist','Applied','Screening','Interviewing','Offer','Accepted'];
+const CLOSED=['Accepted','Rejected','Withdrawn','Ghosted'];
+const CLS={Wishlist:'mg',Applied:'bl','Follow-up':'am',Screening:'vi',Interviewing:'te',Offer:'gr',Accepted:'gr',Rejected:'rd',Withdrawn:'gy',Ghosted:'dk',Closed:'rd'};
+const DESC={Wishlist:'Saved, not applied yet',Applied:'Application sent','Follow-up':'Pinged recruiter or referral',Screening:'Recruiter or test round',Interviewing:'In interview rounds',Offer:'Offer received',Closed:'Accepted, rejected, withdrawn or ghosted'};
+const SRC=[[/linkedin\./,'LinkedIn','in','#0a66c2'],[/naukri\./,'Naukri','Na','#4a90e2'],[/indeed\./,'Indeed','Id','#2557a7'],[/foundit\.|monsterindia/,'Foundit','Fo','#6e3fd1'],[/instahyre/,'Instahyre','IH','#1b9a8c'],[/cutshort/,'Cutshort','Cs','#00a37b'],[/hirist/,'Hirist','Hi','#c05a00'],[/internshala/,'Internshala','IS','#008bdc'],[/wellfound|angel\.co/,'Wellfound','W','#111111'],[/glassdoor/,'Glassdoor','Gd','#0caa41'],[/greenhouse\.io/,'Greenhouse','Gh','#1f7a5c'],[/lever\.co/,'Lever','Lv','#3b3b3b'],[/myworkdayjobs|workday/,'Workday','Wd','#0875e1'],[/ashbyhq/,'Ashby','As','#5b4bdb'],[/smartrecruiters/,'SmartRecruiters','SR','#c5163b'],[/icims/,'iCIMS','iC','#2a62b8'],[/taleo/,'Taleo','Ta','#c74634'],[/bamboohr/,'BambooHR','Bh','#73c41d'],[/zoho/,'Zoho Recruit','Zo','#e42527'],[/freshteam/,'Freshteam','Ft','#25c16f']];
+const OTHER={Referral:['Rf','#e0115f'],'Company site':['⌂','#5f6b85']};
+const srcOf=u=>{const r=SRC.find(s=>s[0].test(String(u).toLowerCase()));return r?r[1]:'Company site'};
+const si=s=>{const r=SRC.find(x=>x[1]===s),o=OTHER[s];const t=r?r[2]:o?o[0]:s.slice(0,2),c=r?r[3]:o?o[1]:'#5f6b85';return `<span class="si" style="background:${c}" title="${esc(s)}">${esc(t)}</span>`};
+const SOURCES=SRC.map(s=>s[1]).concat(['Referral','Company site']);
+
+let nid=1000,sid=100;
+const A=(co,role,loc,city,src,h,x={})=>({id:++sid,co,role,loc,city,src,emp:'Full-time',isSample:true,hist:h.split(',').map(p=>{const q=p.split(':');return{s:q[0],d:q[1]}}),...x});
+function sampleApps(){sid=100;return [
+A('Kestrel Pay','Product Designer','Hybrid','Bengaluru','LinkedIn','Wishlist:2026-11-20,Applied:2026-11-25',{url:'https://www.linkedin.com/jobs/search/?keywords=Product%20Designer',sal:'₹16–20 LPA',cv:'Design v3',next:'Follow up with recruiter',pri:3,ind:'Fintech'}),
+A('Lumen Labs','Frontend Engineer','Remote','','Naukri','Wishlist:2026-11-10,Applied:2026-11-12,Screening:2026-11-19,Interviewing:2026-11-26',{sal:'₹22–26 LPA',cv:'Frontend v2',next:'Prepare system design',pri:3,ind:'Developer tools'}),
+A('Saffron Foods','HR Generalist','On-site','Pune','Referral','Applied:2026-11-03,Screening:2026-11-06,Interviewing:2026-11-13,Offer:2026-11-27',{sal:'₹10 LPA',cv:'HR v1',ref:'Ananya Rao',offerBy:'2026-12-09',next:'Decide on offer',pri:2,ind:'Food and beverage'}),
+A('Bluepeak Analytics','Data Analyst','Hybrid','Mumbai','Greenhouse','Wishlist:2026-11-28',{deadline:'2026-12-04',cv:'Analytics v1',next:'Tailor CV and apply',pri:3,ind:'Analytics'}),
+A('Tarang Media','UX Writer','Remote','','LinkedIn','Wishlist:2026-11-30',{url:'https://www.linkedin.com/jobs/search/?keywords=UX%20Writer',deadline:'2026-12-12',emp:'Contract',ind:'Media'}),
+A('Indigo Freight','Backend Developer','On-site','Hyderabad','Naukri','Applied:2026-11-30',{cv:'Backend v1',ind:'Logistics'}),
+A('Orbit Health','QA Engineer','Hybrid','Chennai','Referral','Applied:2026-11-12,Screening:2026-11-17',{ref:'Vikram Shah',cv:'QA v2',next:'Chase screening result',ind:'Healthcare'}),
+A('Nimbus Retail','Full Stack Developer','Remote','','Wellfound','Applied:2026-11-02,Screening:2026-11-09,Rejected:2026-11-20',{reason:'Rejection email',cv:'Frontend v2',ind:'Retail'}),
+A('Verdant Energy','Product Analyst','On-site','Gurugram','Indeed','Applied:2026-10-28',{cv:'Analytics v1',ind:'Energy'}),
+A('Papercraft Studio','Content Designer','Hybrid','Bengaluru','LinkedIn','Applied:2026-11-14,Screening:2026-11-20,Interviewing:2026-12-01',{url:'https://www.linkedin.com/jobs/search/?keywords=Content%20Designer',cv:'Content v2',next:'Send thank-you note',pri:2,ind:'Design agency'}),
+A('Cobalt Cloud','Senior Platform Engineer – Infrastructure Reliability & Developer Experience','Remote','','Lever','Applied:2026-11-24',{cv:'Backend v1',ind:'Cloud'}),
+A('Meridian Bank','Business Analyst','On-site','Mumbai','Workday','Applied:2026-11-01,Screening:2026-11-05,Interviewing:2026-11-12,Offer:2026-11-30',{sal:'₹12.5 LPA',offerBy:'2026-12-15',cv:'Analytics v1',ind:'Banking'}),
+A('Quill Robotics','ML Engineer','Hybrid','Bengaluru','LinkedIn','Applied:2026-11-08,Withdrawn:2026-11-22',{reason:'Not a good fit',ind:'Robotics'}),
+A('Ferro Motors','Data Engineer','On-site','Pune','Naukri','Applied:2026-10-20,Ghosted:2026-11-15',{ind:'Automotive'}),
+A('Halo Learning','Product Designer','Remote','','Wellfound','Applied:2026-11-27',{cv:'Design v3',ind:'Edtech'}),
+A('Sundial Travel','UI Designer','Hybrid','Delhi','Instahyre','Applied:2026-11-30',{url:'https://www.instahyre.com/',cv:'Design v3',ind:'Travel'}),
+A('Lotus Fintech','Product Analyst','Hybrid','Bengaluru','Referral','Applied:2026-12-01',{cv:'Analytics v1',emp:'Contract',ind:'Fintech'}),
+A('Peak Logistics','Operations Analyst','On-site','Chennai','Naukri','Applied:2026-12-02',{cv:'Analytics v1',ind:'Logistics'})]}
+const sampleIvs=()=>[
+{co:'Lumen Labs',at:'2026-12-03T15:00',round:'Technical',mode:'Video',who:'Meera Iyer',notes:'Revise React performance and a small system design',s:1},
+{co:'Papercraft Studio',at:'2026-12-04T11:00',round:'Manager',mode:'Video',who:'Kabir Das',notes:'Bring 2 writing samples',s:1},
+{co:'Papercraft Studio',at:'2026-12-01T11:00',round:'HR screen',mode:'Phone',who:'Riya Menon',rate:4,res:'Passed',nx:'Manager round 4 Dec',notes:'Asked about notice period (30 days)',s:1},
+{co:'Lumen Labs',at:'2026-11-26T16:00',round:'HR screen',mode:'Video',who:'Meera Iyer',rate:5,res:'Passed',nx:'Technical round 3 Dec',notes:'Good fit on remote work',s:1},
+{co:'Meridian Bank',at:'2026-11-24T10:00',round:'Final',mode:'On-site',who:'Panel of 3',rate:3,res:'Offer',nx:'Offer received',notes:'Case study on loan data',s:1},
+{co:'Saffron Foods',at:'2026-11-20T12:00',round:'Final',mode:'On-site',who:'Head of HR',rate:4,res:'Offer',nx:'Offer received',notes:'Discussed joining date',s:1}];
+const sampleContacts=()=>[
+{n:'Ananya Rao',co:'Saffron Foods',r:'Talent partner',last:'2026-11-28',ref:'Submitted',s:1},
+{n:'Vikram Shah',co:'Orbit Health',r:'QA lead',last:'2026-11-19',ref:'Submitted',s:1},
+{n:'Meera Iyer',co:'Lumen Labs',r:'Recruiter',last:'2026-11-26',ref:'None',s:1},
+{n:'Arjun Nair',co:'Cobalt Cloud',r:'Engineering manager',last:'2026-10-30',ref:'Asked',s:1},
+{n:'Sana Qureshi',co:'Lotus Fintech',r:'Product lead',last:'2026-11-29',ref:'Agreed',s:1}];
+const sampleOffers=()=>[
+{co:'Meridian Bank',base:11,bonus:1.5,stock:0,notice:'60 days',join:'1 Feb 2027',loc:'Mumbai · On-site',by:'2026-12-15',perks:'Health cover, PF',s:1},
+{co:'Saffron Foods',base:9.5,bonus:0.5,stock:0,notice:'30 days',join:'4 Jan 2027',loc:'Pune · On-site',by:'2026-12-09',perks:'Health cover, meals',s:1}];
+const resumes=[{l:'Design v3',role:'Product Designer',sk:'Figma, research, design systems',pref:true},{l:'Frontend v2',role:'Frontend Engineer',sk:'React, TypeScript, performance'},{l:'Analytics v1',role:'Data and product analyst',sk:'SQL, Python, dashboards'},{l:'Backend v1',role:'Backend and platform',sk:'Node, Postgres, AWS'},{l:'Content v2',role:'Content Designer',sk:'UX writing, content strategy'},{l:'QA v2',role:'QA Engineer',sk:'Selenium, API testing'},{l:'HR v1',role:'HR Generalist',sk:'Recruiting, onboarding'}];
+
+let apps=sampleApps(),ivs=sampleIvs(),contacts=sampleContacts(),offers=sampleOffers();
+let tasks=[{k:'t1',title:'Update CV',sub:'Analytics version for Bluepeak Analytics',co:'Bluepeak Analytics'}];
+let goals={role:'Product Designer',ctc:'₹18–22 LPA',pref:'Hybrid',week:10,list:[{t:'Apply to 10 jobs this week',auto:1},{t:'Get 2 referrals this month',d:1},{t:'Finish 3 mock interviews',d:0},{t:'Update LinkedIn headline',d:1},{t:'Follow up on every application within 7 days',d:0}]};
+let done=new Set(),thanked=new Set(),ov={},log=[],alertOff=false,last=null,signed=false,fuStage=false,lastBackup=null;
+let rules=[{n:'Follow-up after applying',d:'+7 and +14 days',on:true},{n:'Application deadline',d:'3 days and 1 day before',on:true},{n:'Interview',d:'24 hours and 1 hour before',on:true},{n:'Thank-you note',d:'Day after an interview',on:true},{n:'Stale application',d:'No activity for 14 days',on:true},{n:'Suggest Ghosted',d:'No reply after 21 days',on:true},{n:'Reconnect with contact',d:'After 30 days of no contact',on:true},{n:'Offer deadline',d:'3 days before',on:true}];
+
+const st=a=>a.hist.at(-1).s;
+const appl=a=>(a.hist.find(h=>h.s==='Applied')||{}).d;
+const lastAct=a=>a.hist.at(-1).d;
+const reach=a=>Math.max(...a.hist.map(h=>LAD.indexOf(h.s)));
+const byCo=c=>apps.find(a=>a.co===c);
+const chip=s=>`<span class="chip ${CLS[s]||'gy'}">${esc(s)}</span>`;
+const stale=a=>['Screening','Interviewing','Follow-up'].includes(st(a))&&gap(lastAct(a),TODAY)>=14;
+const fuKey=(a,k)=>`fu${a.id}-${k}`;
+
+function followups(){
+  const o=[];
+  apps.forEach(a=>{const ap=appl(a);if(!ap||!['Applied','Follow-up'].includes(st(a)))return;
+    for(const k of [7,14]){const key=fuKey(a,k);if(gap(ap,TODAY)>=21)break;o.push({key,a,k,due:ov[key]||add(ap,k),done:done.has(key)});if(!done.has(key))break}});
+  return o;
+}
+function dueItems(){
+  const o=[];
+  apps.forEach(a=>{const s=st(a),ap=appl(a);
+    if(s==='Wishlist'&&a.deadline){const n=gap(TODAY,a.deadline);if(n>=0&&n<=3)o.push({k:'dl'+a.id,c:'rd',t:`Deadline in ${n} day${n===1?'':'s'}`,a,s:`${a.role} · apply by ${sd(a.deadline)}`,p:0})}
+    if(s==='Applied'&&ap&&gap(ap,TODAY)>=21)o.push({k:'gh'+a.id,c:'dk',t:`No reply in ${gap(ap,TODAY)} days`,a,s:`${a.role} · mark as Ghosted?`,ghost:1,p:3});
+    if(stale(a))o.push({k:'st'+a.id,c:'vi',t:`Stale: no activity for ${gap(lastAct(a),TODAY)} days`,a,s:`${a.role} · ${s}`,p:2});
+    if(s==='Offer'&&a.offerBy){const n=gap(TODAY,a.offerBy);if(n<=7)o.push({k:'of'+a.id,c:'gr',t:`Decide on offer in ${n} days`,a,s:`${a.role} · reply by ${sd(a.offerBy)}`,p:1})}});
+  followups().forEach(f=>{if(f.done)return;const late=gap(f.due,TODAY);if(late<0)return;o.push({k:f.key,c:'am',t:late>0?`Follow-up overdue by ${late} day${late===1?'':'s'}`:'Follow up today',a:f.a,s:`${f.a.role} · applied ${gap(appl(f.a),TODAY)} days ago`,p:late>0?0:1})});
+  ivs.forEach((v,i)=>{const n=gap(v.at,TODAY);if(n>=0&&n<=1&&!thanked.has(i)&&byCo(v.co))o.push({k:'ty'+i,c:'bl',t:'Send a thank-you note',a:byCo(v.co),s:`${v.round} with ${v.who} ${n===0?'today':'yesterday'}`,p:2})});
+  tasks.forEach(t=>{if(byCo(t.co))o.push({k:t.k,c:'mg',t:'Task · '+t.title,a:byCo(t.co),s:t.sub,p:2})});
+  contacts.forEach((c,i)=>{const n=gap(c.last,TODAY);if(n>=30)o.push({k:'ct'+i,c:'vi',t:`Reconnect with ${c.n}`,a:byCo(c.co),s:`${c.r} at ${c.co} · last contact ${n} days ago`,p:3})});
+  return o.filter(x=>!done.has(x.k)).sort((x,y)=>x.p-y.p);
+}
+function events(){
+  const e=[];
+  apps.forEach(a=>{const s=st(a);if(a.deadline&&s==='Wishlist')e.push({d:a.deadline,c:'rd',t:'Deadline · '+a.co});if(s==='Offer'&&a.offerBy)e.push({d:a.offerBy,c:'gr',t:'Offer reply · '+a.co})});
+  followups().forEach(f=>{if(!f.done&&gap(TODAY,f.due)>=0)e.push({d:f.due,c:'am',t:'Follow up · '+f.a.co})});
+  ivs.forEach(v=>e.push({d:v.at.slice(0,10),c:'bl',t:tm(v.at)+' '+v.co}));
+  return e.sort((a,b)=>a.d<b.d?-1:1);
+}
+const weekCount=()=>apps.filter(a=>{const p=appl(a);return p&&gap('2026-11-30',p)>=0&&gap(p,'2026-12-06')>=0}).length;
+const emptyBox=(t,p)=>`<div class="card emptyc"><h2>${t}</h2><p class="sub" style="margin-bottom:16px">${p}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-act="add">+ Add your first job</button><button class="btn" data-act="sample">Load sample data</button></div></div>`;
+
+function renderToday(){
+  const d=dueItems(),up=ivs.filter(v=>gap(TODAY,v.at)>=0).sort((a,b)=>a.at<b.at?-1:1);
+  $('todaySub').textContent=`${fd(TODAY)} · ${d.length} thing${d.length===1?'':'s'} need${d.length===1?'s':''} you`;
+  $('alertCard').style.display=alertOff||!apps.length?'none':'flex';
+  const wk=weekCount(),n=d.length;
+  $('navDue').textContent=n;$('bellCnt').textContent=n;
+  $('goalBar').style.width=Math.min(100,pct(wk,goals.week))+'%';$('goalTxt').textContent=`${wk} of ${goals.week} applications this week`;
+  $('bellP').innerHTML=`<h3 style="margin-bottom:6px">Notifications</h3>`+(d.slice(0,5).map(x=>`<div class="rowx" style="padding:8px 0"><div><b>${esc(x.t)}</b><p>${esc(x.a?x.a.co:'')}</p></div><button class="btn sm ghost" data-done="${x.k}">Dismiss</button></div>`).join('')||'<p class="empty">Nothing new.</p>')+`<p class="note"><a href="#today" class="link">See all on Today</a></p>`;
+  if(!apps.length){$('todayBody').innerHTML=emptyBox('Start your job search here','Add a job, install the extension, or load sample data to look around. Everything stays in this browser until you sign in.');return}
+  const applied=apps.filter(appl),replied=applied.filter(a=>reach(a)>=2),active=apps.filter(a=>!CLOSED.includes(st(a))&&st(a)!=='Wishlist').length;
+  const pri=apps.filter(a=>a.pri===3&&!CLOSED.includes(st(a)));
+  const recent=[...log.slice(-4).reverse(),...apps.flatMap(a=>a.hist.map(h=>({t:`${a.co} → ${h.s}`,d:h.d}))).sort((a,b)=>a.d<b.d?1:-1)].slice(0,5);
+  const SG=['Wishlist','Applied'].concat(fuStage?['Follow-up']:[],['Screening','Interviewing','Offer','Rejected','Ghosted']);
+  $('todayBody').innerHTML=`<div class="stiles">${SG.map(s=>`<button class="stile ${CLS[s]}" data-stage="${s}"><i></i><b>${apps.filter(a=>st(a)===s).length}</b><span>${s}</span></button>`).join('')}</div><div class="tiles">${[['Applied this week',`${wk} <small>/ ${goals.week}</small>`],['Reply rate',pct(replied.length,applied.length)+'%'],['Interviews ahead',up.length],['Active applications',active]].map(t=>`<div class="card tile"><span>${t[0]}</span><div class="n">${t[1]}</div></div>`).join('')}</div>
+  <div class="grid2"><div class="stackc"><div class="card"><h2>Due today and overdue</h2><ul class="due">${d.length?d.map(x=>`<li><span class="dot ${x.c}"></span><div><b>${esc(x.t)}</b> · <button class="link" data-open="${x.a?x.a.id:''}">${esc(x.a?x.a.co:'')}</button><div class="s">${esc(x.s)}</div></div><div class="acts">${x.ghost?`<button class="btn sm" data-ghost="${x.a.id}">Mark Ghosted</button>`:`<button class="btn sm" data-done="${x.k}">Done</button>`}<button class="btn sm ghost" data-snooze="${x.k}">Snooze</button></div></li>`).join(''):'<li class="empty">All clear for today. Nice work.</li>'}</ul></div>
+  <div class="card"><h2>Priority applications</h2>${pri.length?`<ul class="due">${pri.map(a=>`<li><span class="dot mg"></span><div><button class="link" data-open="${a.id}">${esc(a.co)}</button> · ${esc(a.role)}<div class="s">${esc(a.next||'')}</div></div>${chip(st(a))}</li>`).join('')}</ul>`:'<p class="empty">Star a job as high priority to pin it here.</p>'}</div></div>
+  <div class="stackc"><div class="card"><h2>Upcoming interviews</h2>${up.map(v=>`<div class="iv"><div class="when">${tm(v.at)}<small>${fd(v.at)}</small></div><div><b>${esc(v.co)}</b> · ${esc(v.round)}<div class="sub" style="margin:0;font-size:13.5px">${esc(v.mode)} with ${esc(v.who)}</div></div></div>`).join('')||'<p class="empty">No interviews booked.</p>'}</div>
+  <div class="card"><h2>Recent activity</h2><ul class="due">${recent.map(r=>`<li><span class="dot gy"></span><div>${esc(r.t)}<div class="s">${r.d===TODAY?'Today':fd(r.d)}</div></div><span></span></li>`).join('')}</ul></div></div></div>`;
+}
+
+function stagesOn(){return ['Wishlist','Applied'].concat(fuStage?['Follow-up']:[],['Screening','Interviewing','Offer'])}
+function allStages(){return stagesOn().concat(CLOSED)}
+function renderBoard(){
+  const ap=apps.filter(appl);
+  $('kpis').innerHTML=[['Total',apps.length],['Applied',ap.length],['Interviews',ap.filter(a=>reach(a)>=3).length],['Offers',ap.filter(a=>reach(a)>=4).length],['Rejected',apps.filter(a=>st(a)==='Rejected').length],['Interview rate',pct(ap.filter(a=>reach(a)>=3).length,ap.length)+'%']].map(k=>`<span><b>${k[1]}</b>${k[0]}</span>`).join('');
+  const srt=$('bSort').value,cols=stagesOn().concat(['Closed']);
+  const order=l=>srt==='manual'?l:[...l].sort((a,b)=>(lastAct(a)<lastAct(b)?-1:1)*(srt==='new'?-1:1));
+  $('cols').innerHTML=cols.map(c=>{const list=order(apps.filter(a=>c==='Closed'?CLOSED.includes(st(a)):st(a)===c));
+    return `<div class="col ${CLS[c]}" data-col="${c}"><h3><span>${c}</span><span class="sub" style="margin:0">${list.length}</span></h3><div class="desc">${DESC[c]}</div>${list.map(card).join('')||`<p class="empty" style="padding:10px 4px">${apps.length?'Drop a card here':'<button class="btn sm" data-act="sample">Load sample data</button>'}</p>`}</div>`}).join('');
+}
+function badge(a){
+  const s=st(a),ap=appl(a);
+  if(stale(a))return '<span class="chip vi">Stale 14+ days</span>';
+  if(s==='Wishlist'&&a.deadline){const n=gap(TODAY,a.deadline);return `<span class="chip ${n<=3?'rd':'gy'}">Apply by ${sd(a.deadline)}</span>`}
+  if((s==='Applied'||s==='Follow-up')&&ap){const n=gap(ap,TODAY);if(n>=21)return '<span class="chip dk">No reply 21+ days</span>';const f=followups().find(f=>f.a===a&&!f.done);if(f){const g=gap(TODAY,f.due);return g<0?'<span class="chip rd">Follow-up overdue</span>':g===0?'<span class="chip am">Follow up today</span>':`<span class="chip gy">Follow up in ${g} d</span>`}return ''}
+  if(s==='Interviewing'){const v=ivs.find(v=>v.co===a.co&&gap(TODAY,v.at)>=0);return v?`<span class="chip bl">${WD[dt(v.at).getDay()]} ${tm(v.at)}</span>`:''}
+  if(s==='Offer'&&a.offerBy)return `<span class="chip gr">Reply by ${sd(a.offerBy)}</span>`;
+  if(CLOSED.includes(s))return chip(s);
+  return a.ref?'<span class="chip vi">Referral</span>':'';
+}
+const card=a=>{const ap=appl(a),n=ap?gap(ap,TODAY):null;return `<div class="kc ${CLS[st(a)]||'gy'}" draggable="true" data-id="${a.id}" tabindex="0" aria-label="${esc(a.co)}, ${esc(a.role)}, ${esc(st(a))}">${a.url?`<a class="lk" href="${esc(a.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(a.src)} posting" title="Open ${esc(a.src)} posting"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>`:''}<b title="${esc(a.co)}">${a.pri===3?'★ ':''}${esc(a.co)}</b><div class="r" title="${esc(a.role)}">${esc(a.role)}</div><div class="m" style="margin-bottom:6px">${a.cv?`<span class="cv">${esc(a.cv)}</span>`:''}${n!==null?`<span>Applied ${n===0?'today':n+' d ago'}</span>`:''}</div><div class="m">${si(a.src)}${badge(a)}</div></div>`};
+
+let sortK='applied',sortD=-1;
+function renderTable(){
+  const q=$('tq').value.toLowerCase(),f=$('ts').value,w=$('tw').value,e=$('te').value,r=+$('tr').value;
+  let rows=apps.filter(a=>(!f||st(a)===f)&&(!w||a.loc===w)&&(!e||a.emp===e)&&(!r||(appl(a)&&gap(appl(a),TODAY)<=r))&&(a.co+' '+a.role+' '+a.src).toLowerCase().includes(q));
+  const val=a=>({co:a.co,role:a.role,stage:allStages().indexOf(st(a)),src:a.src,applied:appl(a)||'',days:gap(lastAct(a),TODAY)})[sortK];
+  rows.sort((x,y)=>(val(x)>val(y)?1:val(x)<val(y)?-1:0)*sortD);
+  const H=[['co','Company'],['role','Role'],['stage','Stage'],['src','Source'],['applied','Applied'],['days','Days in stage'],['','Next action']];
+  $('tbl').innerHTML=`<thead><tr>${H.map(h=>`<th class="${h[0]==='days'||h[0]==='applied'?'num':''}">${h[0]?`<button data-sort="${h[0]}">${h[1]}${sortK===h[0]?(sortD>0?' ↑':' ↓'):''}</button>`:h[1]}</th>`).join('')}</tr></thead><tbody>${rows.map(a=>`<tr class="click" data-open="${a.id}"><td data-l="Company"><b>${esc(a.co)}</b></td><td data-l="Role">${esc(a.role)}</td><td data-l="Stage">${chip(st(a))}</td><td data-l="Source">${si(a.src)} ${esc(a.src)}</td><td class="num" data-l="Applied">${appl(a)?sd(appl(a)):'–'}</td><td class="num" data-l="Days in stage">${gap(lastAct(a),TODAY)}</td><td data-l="Next action">${esc(a.next||a.reason||'')}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">No applications match these filters.</td></tr>'}</tbody>`;
+  $('tblSub').textContent=`${rows.length} of ${apps.length} applications · click a row for details`;
+}
+function renderFu(){
+  const all=followups(),g={Overdue:[],'Due today':[],Upcoming:[],Completed:[]};
+  all.forEach(f=>{const n=gap(TODAY,f.due);(f.done?g.Completed:n<0?g.Overdue:n===0?g['Due today']:g.Upcoming).push(f)});
+  const cls={Overdue:'rd','Due today':'am',Upcoming:'bl',Completed:'gr'};
+  $('fuBody').innerHTML=all.length?Object.keys(g).map(k=>`<div class="card"><h2><span class="${cls[k]}">●</span> ${k} <span class="sub" style="font-size:14px">${g[k].length}</span></h2>${g[k].length?`<ul class="due">${g[k].map(f=>`<li><span class="dot ${cls[k]}"></span><div><b>${f.k===7?'First':'Second'} follow-up · </b><button class="link" data-open="${f.a.id}">${esc(f.a.co)}</button><div class="s">${esc(f.a.role)} · ${k==='Completed'?'done':'due '+fd(f.due)}</div></div><div class="acts">${f.done?`<button class="btn sm ghost" data-undone="${f.key}">Reopen</button>`:`<button class="btn sm" data-done="${f.key}">Complete</button><button class="btn sm" data-resched="${f.key}" data-due="${f.due}">+3 days</button>`}</div></li>`).join('')}</ul>`:'<p class="empty" style="padding:4px 0">None.</p>'}</div>`).join(''):emptyBox('No follow-ups yet','Follow-ups appear 7 and 14 days after you mark a job as Applied.');
+}
+function renderCal(){
+  const ev=events(),off=(dt('2026-12-01').getDay()+6)%7;
+  let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('');
+  for(let i=0;i<off;i++)h+='<div class="d x"></div>';
+  for(let d=1;d<=31;d++){const k='2026-12-'+pad(d),list=ev.filter(e=>e.d===k);
+    h+=`<div class="d${k===TODAY?' t':''}"><b>${d}</b>${list.slice(0,3).map(e=>`<span class="e ${e.c}" title="${esc(e.t)}">${esc(e.t)}</span>`).join('')}${list.length>3?`<span class="sub" style="font-size:12px;margin:0">+${list.length-3} more</span>`:''}</div>`}
+  $('cal').innerHTML=h;
+}
+function renderInsights(){
+  const ap=apps.filter(appl),n=ap.length;
+  if(!n){$('insTitle').textContent='Insights';$('insBody').innerHTML=emptyBox('No data yet','Insights appear once you have applied to a few jobs.');return}
+  const steps=[['Applied',1],['Screening',2],['Interview',3],['Offer',4]].map(s=>[s[0],ap.filter(a=>reach(a)>=s[1]).length]);
+  const rep=ap.filter(a=>reach(a)>=2),avg=rep.length?Math.round(rep.reduce((t,a)=>t+gap(appl(a),a.hist.find(h=>LAD.indexOf(h.s)>=2).d),0)/rep.length):0;
+  const open=ap.filter(a=>!CLOSED.includes(st(a))),age=open.length?Math.round(open.reduce((t,a)=>t+gap(appl(a),TODAY),0)/open.length):0;
+  const grp=key=>[...new Set(ap.map(a=>a[key]||'None'))].map(s=>{const l=ap.filter(a=>(a[key]||'None')===s),r=l.filter(a=>reach(a)>=2).length,iv=l.filter(a=>reach(a)>=3).length;return{s,n:l.length,r,iv,p:pct(r,l.length),ip:pct(iv,l.length)}}).sort((a,b)=>b.p-a.p||b.n-a.n);
+  const srcs=grp('src'),cvs=grp('cv'),big=srcs.find(x=>x.n>=3)||srcs[0];
+  $('insTitle').textContent=`${big.s} gets the most replies: ${big.p}% vs ${pct(rep.length,n)}% overall`;
+  const wks=['2026-10-26','2026-11-02','2026-11-09','2026-11-16','2026-11-23','2026-11-30'],c=wks.map(w=>ap.filter(a=>{const g=gap(w,appl(a));return g>=0&&g<7}).length),mx=Math.max(goals.week,...c)*1.15;
+  const outc=['Accepted','Rejected','Withdrawn','Ghosted','Offer'].map(s=>[s,apps.filter(a=>st(a)===s).length]);
+  const tbl=(l,h)=>`<table><thead><tr><th>${h}</th><th class="num">Applied</th><th class="num">Replies</th><th class="num">Interviews</th><th>Reply rate</th></tr></thead><tbody>${l.map(s=>`<tr><td><b>${esc(s.s)}</b></td><td class="num">${s.n}</td><td class="num">${s.r}</td><td class="num">${s.iv}</td><td><div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1"><i style="width:${s.p}%"></i></div><span class="num" style="width:3em">${s.p}%</span></div></td></tr>`).join('')}</tbody></table>`;
+  $('insBody').innerHTML=`<div class="tiles">${[['Applications',n],['Reply rate',pct(rep.length,n)+'%'],['Interview rate',pct(steps[2][1],n)+'%'],['Success rate',pct(steps[3][1],n)+'%'],['Avg days to first reply',avg],['Avg days since applying',age]].map(t=>`<div class="card tile"><span>${t[0]}</span><div class="n">${t[1]}</div></div>`).join('')}</div>
+  <div class="grid2"><div class="card"><h2>Funnel</h2><div class="fun">${steps.map((s,i)=>`<div class="row"><b>${s[0]}</b><div><div class="b" style="width:${Math.max(8,s[1]/n*100)}%">${s[1]}</div></div><span class="pc">${i?pct(s[1],n)+'% of applied':'100%'}</span></div>`).join('')}</div>
+  <h3 style="margin-top:18px">Outcomes so far</h3><p class="sub">${outc.map(o=>`${o[0]} ${o[1]}`).join(' · ')}</p></div>
+  <div class="card"><h2>Applications per week vs goal</h2><div class="weeks">${c.map(v=>`<div class="w">${v}<i style="height:${v/mx*100}%"></i></div>`).join('')}<div class="goalline" style="bottom:${goals.week/mx*100}%"><span>Goal ${goals.week}</span></div></div><div class="wl">${wks.map((w,i)=>`<span>${i===5?'This week':sd(w)}</span>`).join('')}</div></div></div>
+  <div class="grid2" style="margin-top:18px"><div class="card"><h2>By source</h2><div class="scroll">${tbl(srcs,'Source')}</div></div><div class="card"><h2>By resume</h2><div class="scroll">${tbl(cvs,'Resume')}</div></div></div>`;
+}
+function renderGoals(){
+  $('gRole').value=goals.role;$('gCtc').value=goals.ctc;$('gPref').value=goals.pref;$('gWeek').value=goals.week;
+  const L=goals.list.map(g=>g.auto?{...g,d:weekCount()>=goals.week,t:`Apply to ${goals.week} jobs this week (${weekCount()} so far)`}:g),dn=L.filter(g=>g.d).length,p=pct(dn,L.length);
+  $('gRing').style.setProperty('--p',p);$('gPct').textContent=p+'%';$('gSub').textContent=`${dn} of ${L.length} done`;
+  $('gList').innerHTML=L.map((g,i)=>`<li class="${g.d?'done':''}"><input type="checkbox" data-goal="${i}" ${g.d?'checked':''} ${g.auto?'disabled':''} aria-label="${esc(g.t)}"><span>${esc(g.t)}${g.auto?' <span class="chip bl">automatic</span>':''}</span></li>`).join('');
+}
+function gcal(v){const s=v.at.replace(/[-:]/g,'')+'00',e=s.slice(0,9)+pad(+s.slice(9,11)+1)+s.slice(11);return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(v.round+' interview · '+v.co)}&dates=${s}/${e}&ctz=Asia/Kolkata`}
+function renderIv(){
+  const l=[...ivs].sort((a,b)=>a.at<b.at?1:-1);
+  $('ivT').innerHTML=`<thead><tr><th>When</th><th>Company</th><th>Round</th><th>With</th><th>Notes</th><th>Result</th><th>Next</th></tr></thead><tbody>${l.map(v=>{const fut=gap(TODAY,v.at)>=0;return `<tr><td data-l="When"><b>${fd(v.at)}</b> ${tm(v.at)}</td><td data-l="Company">${esc(v.co)}</td><td data-l="Round">${esc(v.round)} · ${esc(v.mode)}</td><td data-l="With">${esc(v.who)}</td><td data-l="Notes">${esc(v.notes)}</td><td data-l="Result">${fut?'<span class="chip bl">Upcoming</span>':`<span class="chip ${v.res==='Offer'?'gr':'vi'}">${esc(v.res||'Waiting')}</span> ${'★'.repeat(v.rate||0)}`}</td><td data-l="Next">${fut?`<a class="link" href="${gcal(v)}" target="_blank" rel="noopener">Add to Google Calendar</a>`:esc(v.nx||'')}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">No interviews yet.</td></tr>'}</tbody>`;
+}
+function renderCo(){
+  const cos=[...new Set(apps.map(a=>a.co))].sort();
+  $('coT').innerHTML=`<thead><tr><th>Company</th><th>Industry</th><th>Location</th><th class="num">Applications</th><th>Latest stage</th><th>Notes</th></tr></thead><tbody>${cos.map(c=>{const l=apps.filter(a=>a.co===c),a=l[0];return `<tr class="click" data-open="${a.id}"><td data-l="Company"><b>${esc(c)}</b></td><td data-l="Industry">${esc(a.ind||'–')}</td><td data-l="Location">${esc(a.city||a.loc)}</td><td class="num" data-l="Applications">${l.length}</td><td data-l="Latest stage">${chip(st(a))}</td><td data-l="Notes">${esc(a.cnotes||'')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">Companies appear as you add jobs.</td></tr>'}</tbody>`;
+}
+function renderCt(){
+  $('ctT').innerHTML=`<thead><tr><th>Name</th><th>Company</th><th>Role</th><th>Referral</th><th>Last contact</th></tr></thead><tbody>${contacts.map(c=>{const n=gap(c.last,TODAY);return `<tr><td data-l="Name"><b>${esc(c.n)}</b></td><td data-l="Company">${esc(c.co)}</td><td data-l="Role">${esc(c.r)}</td><td data-l="Referral">${c.ref==='None'?'–':`<span class="chip ${c.ref==='Submitted'?'gr':c.ref==='Agreed'?'bl':'am'}">${esc(c.ref)}</span>`}</td><td data-l="Last contact">${sd(c.last)} ${n>=30?'<span class="chip vi">Reconnect</span>':`<span class="sub" style="font-size:13px">${n} days ago</span>`}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No contacts yet.</td></tr>'}</tbody>`;
+}
+function renderCv(){
+  const rows=resumes.map(r=>{const l=apps.filter(a=>a.cv===r.l&&appl(a)),re=l.filter(a=>reach(a)>=2).length;return{...r,n:l.length,p:pct(re,l.length)}});
+  const best=[...rows].filter(r=>r.n>=2).sort((a,b)=>b.p-a.p)[0];
+  $('cvTitle').textContent=best?`${best.l} gets the most replies: ${best.p}%`:'Resume library';
+  $('cvT').innerHTML=`<thead><tr><th>Version</th><th>Target role</th><th>Skills focus</th><th class="num">Used</th><th>Reply rate</th></tr></thead><tbody>${rows.map(r=>`<tr><td data-l="Version"><b>${esc(r.l)}</b> ${r.pref?'<span class="chip mg">Preferred</span>':''}</td><td data-l="Target role">${esc(r.role)}</td><td data-l="Skills focus">${esc(r.sk)}</td><td class="num" data-l="Used">${r.n}</td><td data-l="Reply rate"><div style="display:flex;gap:10px;align-items:center"><div class="bar" style="flex:1"><i style="width:${r.p}%"></i></div><span class="num" style="width:3em">${r.p}%</span></div></td></tr>`).join('')}</tbody>`;
+  $('cvList').innerHTML=resumes.map(r=>`<option value="${esc(r.l)}">`).join('');
+}
+function renderOff(){
+  if(!offers.length){$('offTitle').textContent='Offers';$('offT').innerHTML='<tr><td class="empty">No offers yet. They appear here when a job reaches Offer.</td></tr>';return}
+  const t=offers.map(o=>o.base+o.bonus+o.stock),best=t.indexOf(Math.max(...t));
+  $('offTitle').textContent=offers.length>1?`${offers[best].co} pays ₹${(t[best]-Math.min(...t)).toFixed(1)} LPA more; ${[...offers].sort((a,b)=>a.by<b.by?-1:1)[0].co} needs a reply first`:'Offers';
+  const R=[['Base',o=>o.base.toFixed(1)],['Bonus',o=>o.bonus.toFixed(1)],['Stock',o=>o.stock.toFixed(1)],['Total CTC',(o,i)=>`<b>${t[i].toFixed(1)}</b>`],['Notice period',o=>o.notice],['Joining',o=>o.join],['Location',o=>o.loc],['Benefits',o=>o.perks],['Reply by',o=>`<span class="chip ${gap(TODAY,o.by)<=7?'am':'gy'}">${fd(o.by)}</span>`]];
+  $('offT').innerHTML=`<thead><tr><th></th>${offers.map((o,i)=>`<th style="color:var(--ink);font-size:15px">${esc(o.co)}${i===best&&offers.length>1?' <span class="chip mg">Highest pay</span>':''}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr><td style="color:var(--mut)">${r[0]}</td>${offers.map((o,i)=>`<td>${r[1](o,i)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function perm(){try{return 'Notification' in window?Notification.permission:'unsupported'}catch(e){return 'unsupported'}}
+function renderSet(){
+  $('acct').innerHTML=signed?`<div class="rowx"><div><b>Signed in as madhavi@gmail.com</b><p>Synced just now · data backed up in the cloud and on this device</p></div><button class="btn" data-act="signout">Sign out</button></div>`:`<div class="rowx"><div><b>Guest mode</b><p>Your data is only in this browser. Sign in with Google to back it up, use it on other devices and get Gmail reminders.</p></div><button class="btn pri" data-act="signin">Sign in with Google</button></div>`;
+  $('rules').innerHTML=rules.map((r,i)=>`<div class="rowx"><div><b>${r.n}</b><p>${r.d}</p></div><input type="checkbox" class="sw" data-rule="${i}" ${r.on?'checked':''} aria-label="${r.n}"></div>`).join('');
+  const p=perm(),ch=[{n:'Email to Gmail',d:signed?'madhavi@gmail.com · daily summary at 9:00':'Sign in with Google to get reminder emails',on:signed,dis:!signed},{n:'Browser pop-ups',perm:1},{n:'Extension pop-ups',d:signed?'Even when the tracker is closed':'While the tracker is open (sign in for always-on)',on:true},{n:'In-app bell',d:'Always on',on:true,dis:true}];
+  $('chan').innerHTML=ch.map((c,i)=>`<div class="rowx"><div><b>${c.n}</b><p>${c.perm?(p==='granted'?'Allowed in this browser':p==='denied'?'Blocked: click the lock icon in the address bar → Notifications → Allow':'Not turned on yet'):c.d}</p></div>${c.perm&&p!=='granted'?'<button class="btn sm" data-act="perm">Turn on</button>':`<input type="checkbox" class="sw" ${c.on?'checked':''} ${c.dis?'disabled':''} aria-label="${c.n}">`}</div>`).join('');
+  const ac=(signed?[{n:'Google sign-in',d:'Name, email and profile picture · since today'},{n:'Reminder emails',d:'Sent to your Gmail from the app · since today'}]:[]).concat([{n:'Chrome extension',d:'Key created 1 Dec 2026 · last used today'}]);
+  $('access').innerHTML=ac.map(a=>`<div class="rowx"><div><b>${a.n}</b><p>${a.d}</p></div><button class="btn sm" data-revoke="${esc(a.n)}">Revoke</button></div>`).join('')+`<div class="rowx"><div><b>Send from my Gmail · Google Calendar sync</b><p>Optional. Available after Google’s app review.</p></div><span class="chip gy">Later</span></div>`;
+  $('privNote').textContent=signed?'Private by design: your data is stored in your account and in this browser. It is never shared or sold.':'Private by design: everything is stored in this browser (IndexedDB). Nothing is sent to a server until you sign in.';
+  $('bkNote').textContent=lastBackup?'Last backup: today':'Last backup: never'+(signed?'':' · guests should back up regularly');
+  $('fuStage').checked=fuStage;
+}
+function renderGbar(){
+  $('gbar').innerHTML=signed?`<span><b>Synced</b> · madhavi@gmail.com · Gmail reminders on</span><span class="chip gr">Cloud backup on</span>`:`<span><b>Guest mode</b> · your data is only in this browser. Sign in to back it up and get Gmail reminders.</span><button class="btn sm pri" data-act="signin">Sign in with Google</button>`;
+  $('av').textContent=signed?'M':'Guest';$('av').title=signed?'madhavi@gmail.com':'Guest';
+}
+
+function openD(id){
+  const a=apps.find(x=>x.id==id);if(!a)return;
+  const v=ivs.filter(x=>x.co===a.co),acts=[...a.hist.map(h=>({d:h.d,t:`Moved to ${h.s}`})),...v.map(x=>({d:x.at.slice(0,10),t:`${x.round} interview`})),...followups().filter(f=>f.a===a).map(f=>({d:f.due,t:`${f.k===7?'First':'Second'} follow-up ${f.done?'done':'due'}`}))].sort((x,y)=>x.d<y.d?-1:1);
+  $('drawer').innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px"><div><h2 style="margin:0;font-size:22px">${esc(a.co)}</h2><p class="sub">${esc(a.role)}</p></div><button class="btn sm" id="dClose">Close</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${a.url?`<a class="btn sm" href="${esc(a.url)}" target="_blank" rel="noopener">${si(a.src)} Open ${esc(a.src)} posting</a>`:`<span class="btn sm" style="cursor:default">${si(a.src)} ${esc(a.src)}</span>`}<button class="btn sm" data-pri="${a.id}">${a.pri===3?'★ High priority':'☆ Mark high priority'}</button><button class="btn sm" data-del="${a.id}" style="color:var(--red)">Delete</button></div>
+  <label style="margin-top:14px">Stage<select id="dSt">${allStages().map(s=>`<option ${s===st(a)?'selected':''}>${s}</option>`).join('')}</select></label>
+  <dl class="kv"><dt>Work mode</dt><dd>${esc(a.loc)}${a.city?' · '+esc(a.city):''}</dd><dt>Type</dt><dd>${esc(a.emp||'Full-time')}</dd><dt>Applied</dt><dd>${appl(a)?fd(appl(a)):'Not yet'}</dd>${a.deadline?`<dt>Apply by</dt><dd>${fd(a.deadline)}</dd>`:''}${a.sal?`<dt>Salary</dt><dd>${esc(a.sal)}</dd>`:''}<dt>Resume sent</dt><dd>${esc(a.cv||'–')}</dd>${a.ref?`<dt>Referral</dt><dd>${esc(a.ref)}</dd>`:''}<dt>Next action</dt><dd>${esc(a.next||a.reason||'–')}</dd></dl>
+  <h3>Activity timeline</h3><ul class="tl">${acts.map(h=>`<li>${esc(h.t)} <span class="sub" style="font-size:13px">${fd(h.d)}</span></li>`).join('')}</ul>
+  <label style="margin-top:14px">Notes<textarea placeholder="Anything worth remembering"></textarea></label>`;
+  $('drawer').classList.add('on');
+  $('dClose').onclick=()=>$('drawer').classList.remove('on');
+  $('dSt').onchange=e=>{move(a.id,e.target.value);openD(a.id)};
+}
+function move(id,s){
+  const a=apps.find(x=>x.id==id);if(!a||st(a)===s)return;
+  const prev=JSON.stringify(a.hist);if(!appl(a)&&s!=='Wishlist'&&!CLOSED.includes(s)&&s!=='Applied')a.hist.push({s:'Applied',d:TODAY});a.hist.push({s,d:TODAY});log.push({t:`${a.co} → ${s}`,d:TODAY});
+  toast(`${a.co} moved to ${s}. Reminders updated.`,()=>{a.hist=JSON.parse(prev);log.pop();all()});all();
+}
+let tt;
+function toast(t,undo){$('toastT').textContent=t;$('toastU').style.display=undo?'':'none';last=undo;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+$('toastU').onclick=()=>{if(last)last();$('toast').classList.remove('on')};
+function confirmBox(t,p,btns){$('cfmT').textContent=t;$('cfmP').textContent=p;$('cfmB').innerHTML='';btns.forEach(b=>{const x=document.createElement('button');x.className='btn'+(b.pri?' pri':'');x.textContent=b.l;x.onclick=()=>{$('cfmDlg').close();if(b.f)b.f()};$('cfmB').appendChild(x)});$('cfmDlg').showModal()}
+
+function all(){renderGbar();renderToday();renderBoard();renderTable();renderFu();renderCal();renderInsights();renderGoals();renderIv();renderCo();renderCt();renderCv();renderOff();renderSet()}
+function route(){
+  let v=location.hash.slice(1);if(!document.getElementById('v-'+v))v='today';
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  $('bellP').classList.remove('on');
+}
+window.addEventListener('hashchange',route);
+
+function loadSample(){const ids=new Set(apps.map(a=>a.id));const s=sampleApps().filter(a=>!ids.has(a.id));apps=apps.concat(s);if(!ivs.some(v=>v.s))ivs=ivs.concat(sampleIvs());if(!contacts.some(c=>c.s))contacts=contacts.concat(sampleContacts());if(!offers.some(o=>o.s))offers=offers.concat(sampleOffers());toast(s.length?`Loaded ${s.length} sample applications.`:'Sample data is already loaded.');all()}
+function removeSample(){const keep=apps.filter(a=>!a.isSample),n=apps.length-keep.length;apps=keep;ivs=ivs.filter(v=>!v.s);contacts=contacts.filter(c=>!c.s);offers=offers.filter(o=>!o.s);toast(`Removed ${n} sample records. Your own jobs were kept.`);all()}
+function signIn(){const n=apps.length;confirmBox('Sign in with Google',n?`Found ${n} applications in this browser. Add them to your Google account so they sync across devices? Records already in your account are matched, so nothing is duplicated.`:'Sign in to sync across devices and get Gmail reminders.',[{l:'Cancel'},{l:n?`Add ${n} to my account`:'Continue',pri:1,f:()=>{signed=true;toast(`Signed in. ${n} applications synced. Gmail reminders are on.`);all()}}])}
+async function askPerm(){let r='unsupported';try{if('Notification' in window)r=await Notification.requestPermission()}catch(e){}
+  if(r==='granted'){alertOff=true;toast('Alerts are on.');try{new Notification('Job Tracker By Madhavi',{body:'Alerts are on.'})}catch(e){}}else toast('This preview can’t show browser pop-ups. In the app you’d see how to unblock them.');all()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-stage],[data-open],[data-done],[data-undone],[data-snooze],[data-ghost],[data-sort],[data-revoke],[data-act],[data-resched],[data-pri],[data-del]');
+  if(!t){if(!e.target.closest('.bellw'))$('bellP').classList.remove('on');const c=e.target.closest('.kc');if(c&&!e.target.closest('a'))openD(c.dataset.id);return}
+  const d=t.dataset;
+  if(d.stage){$('ts').value=d.stage;location.hash='table';renderTable()}
+  else if(d.open)openD(d.open);
+  else if(d.done){done.add(d.done);if(d.done.startsWith('ty'))thanked.add(+d.done.slice(2));toast('Marked as done.',()=>{done.delete(d.done);all()});all()}
+  else if(d.undone){done.delete(d.undone);all()}
+  else if(d.snooze){done.add(d.snooze);toast('Snoozed for 1 day.',()=>{done.delete(d.snooze);all()});all()}
+  else if(d.resched){const old=ov[d.resched];ov[d.resched]=add(d.due,3);toast(`Rescheduled to ${fd(ov[d.resched])}.`,()=>{if(old)ov[d.resched]=old;else delete ov[d.resched];all()});all()}
+  else if(d.ghost)move(d.ghost,'Ghosted');
+  else if(d.sort){sortD=sortK===d.sort?-sortD:1;sortK=d.sort;renderTable()}
+  else if(d.revoke)toast(`${d.revoke} revoked (prototype: nothing changed).`);
+  else if(d.pri){const a=apps.find(x=>x.id==d.pri);a.pri=a.pri===3?1:3;all();openD(a.id)}
+  else if(d.del){const a=apps.find(x=>x.id==d.del);confirmBox(`Delete ${a.co}?`,`${a.role} and its history will be removed. You can undo for 5 seconds.`,[{l:'Keep it'},{l:'Delete',pri:1,f:()=>{const i=apps.indexOf(a);apps.splice(i,1);$('drawer').classList.remove('on');toast(`${a.co} deleted.`,()=>{apps.splice(i,0,a);all()});all()}}])}
+  else if(d.act==='add')openAdd();
+  else if(d.act==='sample')loadSample();
+  else if(d.act==='signin')signIn();
+  else if(d.act==='signout'){signed=false;toast('Signed out. Your data stays in this browser.');all()}
+  else if(d.act==='perm')askPerm();
+});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.rule){rules[d.rule].on=e.target.checked;toast(`${rules[d.rule].n} reminders ${e.target.checked?'on':'off'}.`)}if(d.goal){goals.list[d.goal].d=e.target.checked;renderGoals()}});
+$('alertYes').onclick=askPerm;
+$('alertNo').onclick=()=>{alertOff=true;renderToday();toast('Okay. We’ll ask again on 9 Dec.',()=>{alertOff=false;renderToday()})};
+$('bellBtn').onclick=()=>$('bellP').classList.toggle('on');
+$('bSort').onchange=renderBoard;
+$('fuStage').onchange=e=>{fuStage=e.target.checked;toast(`Follow-up stage ${fuStage?'added to':'removed from'} the board.`);all()};
+$('theme').onchange=e=>{const v=e.target.value;if(v)document.documentElement.dataset.theme=v;else document.documentElement.removeAttribute('data-theme')};
+['gRole','gCtc','gPref'].forEach(k=>$(k).onchange=e=>{goals[{gRole:'role',gCtc:'ctc',gPref:'pref'}[k]]=e.target.value;toast('Goal saved.')});
+$('gWeek').onchange=e=>{goals.week=Math.max(1,+e.target.value||10);all()};
+$('gAdd').onsubmit=e=>{e.preventDefault();const v=$('gNew').value.trim();if(!v)return;goals.list.push({t:v,d:0});$('gNew').value='';renderGoals()};
+
+let dragId=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.kc');if(!c)return;dragId=c.dataset.id;c.classList.add('drag');try{e.dataTransfer.setData('text/plain',dragId)}catch(x){}});
+document.addEventListener('dragend',e=>{document.querySelectorAll('.kc.drag').forEach(x=>x.classList.remove('drag'));document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('.col');if(!c)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==c&&x.classList.remove('over'));c.classList.add('over')});
+document.addEventListener('drop',e=>{const c=e.target.closest&&e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();
+  const tgt=e.target.closest('.kc'),s=c.dataset.col==='Closed'?'Rejected':c.dataset.col,a=apps.find(x=>x.id==dragId);
+  if(a&&st(a)===s&&tgt&&tgt.dataset.id!==dragId){const i=apps.indexOf(a);apps.splice(i,1);apps.splice(apps.findIndex(x=>x.id==tgt.dataset.id),0,a);$('bSort').value='manual';toast('Card reordered.');all()}else move(dragId,s);dragId=null});
+document.addEventListener('keydown',e=>{
+  const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector('dialog[open]');
+  const c=e.target.closest&&e.target.closest('.kc');
+  if(c&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const a=apps.find(x=>x.id==c.dataset.id),cols=stagesOn(),i=cols.indexOf(st(a));const j=i+(e.key==='ArrowRight'?1:-1);if(i>=0&&j>=0&&j<cols.length){e.preventDefault();move(a.id,cols[j]);setTimeout(()=>{const n=document.querySelector(`.kc[data-id="${a.id}"]`);if(n)n.focus()},0)}return}
+  if(c&&e.key==='Enter'){openD(c.dataset.id);return}
+  if(e.key==='Escape'){$('drawer').classList.remove('on');return}
+  if(inField||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='n'||e.key==='N'){e.preventDefault();openAdd()}
+  else if(e.key==='/'){e.preventDefault();location.hash='table';setTimeout(()=>$('tq').focus(),0)}
+  else if(e.key==='?'){e.preventDefault();$('keyDlg').showModal()}
+});
+$('keyX').onclick=()=>$('keyDlg').close();
+
+$('ts').innerHTML+=['Wishlist','Applied','Follow-up','Screening','Interviewing','Offer'].concat(CLOSED).map(s=>`<option>${s}</option>`).join('');
+['tq','ts','tw','te','tr'].forEach(k=>$(k)[k==='tq'?'oninput':'onchange']=renderTable);
+$('q').oninput=e=>{$('tq').value=e.target.value;location.hash='table';renderTable()};
+
+const csv=()=>['Company,Role,Stage,Source,Applied,Work mode,Type,Salary'].concat(apps.map(a=>[a.co,a.role,st(a),a.src,appl(a)||'',a.loc,a.emp||'',a.sal||''].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(','))).join('\n');
+const copyTxt=async(txt,msg)=>{try{await navigator.clipboard.writeText(txt);lastBackup=TODAY;toast(msg);renderSet()}catch(e){toast('Copy was blocked by the browser.')}};
+$('expBtn').onclick=()=>copyTxt(csv(),`Copied ${apps.length} applications as CSV.`);$('exp2').onclick=$('expBtn').onclick;
+$('expJ').onclick=()=>copyTxt(JSON.stringify({schema:1,exported:TODAY,applications:apps,interviews:ivs,contacts,offers},null,1),'Copied a JSON backup (schema 1).');
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
+  if(/\.json$/i.test(f.name)){let d;try{d=JSON.parse(t)}catch(x){toast('That file isn’t valid JSON.');return}const list=Array.isArray(d)?d:d.applications;if(!Array.isArray(list)){toast('No applications found in that backup.');return}
+    const ok=list.filter(a=>a&&a.co&&a.role&&Array.isArray(a.hist));confirmBox('Import backup',`${f.name}: ${ok.length} applications (schema ${esc(d.schema||'?')}). Merge with your ${apps.length} records, or replace them?`,[{l:'Cancel'},{l:'Replace',f:()=>{apps=ok.map(a=>({...a,id:++nid}));toast(`Replaced with ${ok.length} applications.`);all()}},{l:'Merge',pri:1,f:()=>{const keys=new Set(apps.map(a=>(a.co+'|'+a.role).toLowerCase()));const nw=ok.filter(a=>!keys.has((a.co+'|'+a.role).toLowerCase())).map(a=>({...a,id:++nid}));apps=apps.concat(nw);toast(`Merged: ${nw.length} added, ${ok.length-nw.length} already here.`);all()}}])}
+  else{const n=t.trim().split(/\r?\n/).length-1;toast(`${f.name}: ${n} rows found. Next you’d map columns and pick the date format.`)}
+  e.target.value=''})};
+$('loadS').onclick=loadSample;$('rmS').onclick=removeSample;
+$('clrBtn').onclick=()=>confirmBox('Clear all records?',`This deletes all ${apps.length} applications in this browser. Copy a JSON backup first if you might want them back.`,[{l:'Keep them'},{l:'Clear all',pri:1,f:()=>{const b={apps,ivs,contacts,offers};apps=[];ivs=[];contacts=[];offers=[];toast('All records cleared.',()=>{({apps,ivs,contacts,offers}=b);all()});all()}}]);
+$('delBtn').onclick=()=>confirmBox('Delete your account?','This removes every application, interview, contact, offer and uploaded file from the cloud and this browser, and revokes Google access. It can’t be undone.',[{l:'Keep account'},{l:'Delete everything',pri:1,f:()=>toast('Prototype: your account was not deleted.')}]);
+
+function openAdd(){$('addF').reset();$('fMsg').textContent='';$('addDlg').showModal();setTimeout(()=>$('fUrl').focus(),0)}
+$('fSrc').innerHTML=SOURCES.map(s=>`<option>${s}</option>`).join('');$('fSrc').value='LinkedIn';
+$('addBtn').onclick=openAdd;$('addCancel').onclick=()=>$('addDlg').close();
+$('fUrl').oninput=e=>{const u=e.target.value.trim();if(!u){$('fMsg').textContent='';return}const s=srcOf(u);$('fSrc').value=s;$('fMsg').innerHTML=`Source detected: ${si(s)} <b>${esc(s)}</b>. `+(s==='LinkedIn'?'LinkedIn needs a login, so the app can’t read the page. Use the extension, or fill in the details.':'In the app, the job details on this page fill in automatically.')};
+$('addF').onsubmit=e=>{e.preventDefault();const co=$('fCo').value.trim(),role=$('fRole').value.trim();if(!co||!role)return;
+  const dup=apps.find(x=>x.co.toLowerCase()===co.toLowerCase()&&x.role.toLowerCase()===role.toLowerCase());
+  if(dup){$('fMsg').textContent=`You already saved ${dup.co} · ${dup.role} (${st(dup)}). Change the role or open the existing job.`;return}
+  const s=$('fSt').value,a={id:++nid,co,role,loc:$('fLoc').value,city:'',src:$('fSrc').value,emp:$('fEmp').value,cv:$('fCv').value,sal:$('fSal').value,url:$('fUrl').value,hist:[{s,d:TODAY}],deadline:$('fDl').value||undefined};
+  const w=$('fWhen').value,iv=w?{co,at:w,round:$('fRound').value,mode:'Video',who:'',notes:''}:null;
+  apps.unshift(a);if(iv)ivs.push(iv);log.push({t:`${co} added to ${s}`,d:TODAY});$('addDlg').close();
+  toast(`${co} added to ${s}${iv?' with an interview round':''}.`,()=>{apps=apps.filter(x=>x!==a);if(iv)ivs=ivs.filter(x=>x!==iv);all()});all()};
+$('xSave').onclick=()=>{const co=$('xCo').value.trim(),role=$('xRole').value.trim(),ex=apps.find(x=>x.co===co&&x.role===role);if(ex){toast(`Already saved: ${co} is in ${st(ex)}.`);return}
+  apps.unshift({id:++nid,co,role,loc:'Hybrid',city:'Bengaluru',src:'Greenhouse',emp:'Full-time',hist:[{s:$('xSt').value,d:TODAY}],deadline:$('xDl').value,sal:$('xSal').value,url:'https://boards.greenhouse.io/northwind/jobs/2231'});toast(`${co} saved to ${$('xSt').value}.`);all()};
+
+window.addEventListener('offline',()=>{$('offB').hidden=false;toast('You’re offline. Changes are saved and will sync later.')});window.addEventListener('online',()=>{$('offB').hidden=true;toast('Back online. Synced.')});
+all();route();
+}
+</script>
+</body>
+</html>

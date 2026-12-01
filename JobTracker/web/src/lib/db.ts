@@ -1,0 +1,60 @@
+import Dexie, { type EntityTable } from "dexie";
+import type {
+  Application,
+  Contact,
+  Goal,
+  Interview,
+  Offer,
+  Prefs,
+  ResumeVersion,
+  StageEvent,
+  Task,
+} from "./types";
+
+export type JobTrackerDb = Dexie & {
+  applications: EntityTable<Application, "id">;
+  stageEvents: EntityTable<StageEvent, "id">;
+  interviews: EntityTable<Interview, "id">;
+  contacts: EntityTable<Contact, "id">;
+  offers: EntityTable<Offer, "id">;
+  resumes: EntityTable<ResumeVersion, "id">;
+  tasks: EntityTable<Task, "id">;
+  goals: EntityTable<Goal, "id">;
+  prefs: EntityTable<Prefs, "id">;
+};
+
+/**
+ * Boolean fields (isSample, deleted) are not indexed: IndexedDB cannot use
+ * booleans as keys, so they are filtered in memory instead.
+ */
+export function createDb(name = "job-tracker"): JobTrackerDb {
+  const db = new Dexie(name) as JobTrackerDb;
+  db.version(1).stores({
+    applications: "id, company, stage, source, updatedAt",
+    stageEvents: "id, applicationId, changedAt",
+    interviews: "id, applicationId, startsAt",
+    contacts: "id, company",
+    offers: "id, applicationId",
+    resumes: "id, label",
+    tasks: "id, applicationId, dueAt",
+    goals: "id",
+    prefs: "id",
+  });
+  return db;
+}
+
+export const db = createDb();
+
+/** Tables holding user records (everything except preferences). */
+export function recordTables(d: JobTrackerDb) {
+  return [
+    d.applications,
+    d.stageEvents,
+    d.interviews,
+    d.contacts,
+    d.offers,
+    d.resumes,
+    d.tasks,
+    d.goals,
+  ] as const;
+}
