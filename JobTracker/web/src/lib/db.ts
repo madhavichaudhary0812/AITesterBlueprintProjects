@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type {
+  ActivityEvent,
   Application,
   Contact,
   Goal,
@@ -14,6 +15,7 @@ import type {
 export type JobTrackerDb = Dexie & {
   applications: EntityTable<Application, "id">;
   stageEvents: EntityTable<StageEvent, "id">;
+  activityEvents: EntityTable<ActivityEvent, "id">;
   interviews: EntityTable<Interview, "id">;
   contacts: EntityTable<Contact, "id">;
   offers: EntityTable<Offer, "id">;
@@ -40,6 +42,9 @@ export function createDb(name = "job-tracker"): JobTrackerDb {
     goals: "id",
     prefs: "id",
   });
+  db.version(2).stores({
+    activityEvents: "id, applicationId, at",
+  });
   return db;
 }
 
@@ -50,6 +55,7 @@ export function recordTables(d: JobTrackerDb) {
   return [
     d.applications,
     d.stageEvents,
+    d.activityEvents,
     d.interviews,
     d.contacts,
     d.offers,

@@ -27,3 +27,15 @@ function subscribeOnline(cb: () => void) {
 export function useOnline(): boolean {
   return useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
 }
+
+export function useStageEvents() {
+  return useLiveQuery(() => db.stageEvents.toArray(), []) ?? [];
+}
+
+export function useInterviews() {
+  return useLiveQuery(() => db.interviews.toArray(), []) ?? [];
+}
+
+export function useResumeLabels(): string[] {
+  return useLiveQuery(async () => (await db.resumes.toArray()).map((r) => r.label), []) ?? [];
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ConfirmDialog, type ConfirmButton } from "@/components/ConfirmDialog";
+import { ImportDialog } from "@/components/ImportDialog";
 import { PageHeader } from "@/components/PageHeader";
 import { useToast } from "@/components/Toast";
 import { db } from "@/lib/db";
@@ -9,6 +10,8 @@ import { useApplications, usePrefs } from "@/lib/hooks";
 import { REMINDER_RULES, TIMEZONES, updatePrefs } from "@/lib/prefs";
 import { clearAllRecords, loadSampleData, removeSampleData, restoreSnapshot, takeSnapshot } from "@/lib/sample";
 import { applyTheme, readTheme } from "@/lib/theme";
+import { formatDay } from "@/lib/dates";
+import { applicationsCsv, download, makeBackup } from "@/lib/importExport";
 import type { Theme } from "@/lib/types";
 
 interface Confirm {
@@ -23,6 +26,19 @@ export default function SettingsPage() {
   const toast = useToast();
   const [theme, setTheme] = useState<Theme>("light");
   const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const stamp = () => new Date().toISOString().slice(0, 10);
+
+  const backupJson = async () => {
+    download(`job-tracker-backup-${stamp()}.json`, JSON.stringify(await makeBackup(db), null, 1), "application/json");
+    await updatePrefs(db, { lastBackupAt: new Date().toISOString() });
+    toast("Downloaded a JSON backup (schema 1).");
+  };
+  const backupCsv = async () => {
+    download(`job-tracker-${stamp()}.csv`, applicationsCsv(apps), "text/csv;charset=utf-8");
+    await updatePrefs(db, { lastBackupAt: new Date().toISOString() });
+    toast(`Downloaded ${apps.length} applications as CSV.`);
+  };
 
   // Theme lives in localStorage, which only exists in the browser.
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -47,7 +63,7 @@ export default function SettingsPage() {
   const clearAll = () =>
     setConfirm({
       title: "Clear all records?",
-      body: `This deletes all ${apps.length} applications in this browser. Copy a JSON backup first if you might want them back.`,
+      body: `This deletes all ${apps.length} applications in this browser. Download a JSON backup first if you might want them back.`,
       buttons: [
         { label: "Keep them" },
         {
@@ -180,9 +196,33 @@ export default function SettingsPage() {
               <b>Import CSV or JSON backup</b>
               <p>CSV: preview and map columns. JSON: choose merge or replace.</p>
             </div>
-            <button type="button" className="btn" disabled title="Coming in milestone 2">
+            <label className="btn" style={{ display: "inline-flex" }}>
               Choose file
-            </button>
+              <input
+                type="file"
+                accept=".csv,.json,text/csv,application/json"
+                style={{ display: "none" }}
+                data-testid="import-file"
+                onChange={(e) => {
+                  setImportFile(e.target.files?.[0] ?? null);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </div>
+          <div className="rowx">
+            <div>
+              <b>Back up</b>
+              <p>{prefs.lastBackupAt ? `Last backup: ${formatDay(new Date(prefs.lastBackupAt))}` : "Last backup: never · guests should back up regularly"}</p>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button type="button" className="btn" onClick={backupJson}>
+                Download JSON backup
+              </button>
+              <button type="button" className="btn" onClick={backupCsv}>
+                Download CSV
+              </button>
+            </div>
           </div>
           <div className="rowx">
             <div>
@@ -218,6 +258,7 @@ export default function SettingsPage() {
           </div>
         </div>
       </div>
+      <ImportDialog file={importFile} onClose={() => setImportFile(null)} />
       <ConfirmDialog open={confirm !== null} title={confirm?.title ?? ""} body={confirm?.body ?? ""} buttons={confirm?.buttons ?? []} onClose={() => setConfirm(null)} />
     </section>
   );

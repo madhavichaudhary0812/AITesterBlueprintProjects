@@ -41,10 +41,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={show}>
       {children}
-      <div className={`toast${open ? " on" : ""}`} role="status" aria-live="polite">
-        <span>{text}</span>
+      <div className={`toast${open ? " on" : ""}`} role="status" aria-live="polite" data-testid="toast">
+        <span id="toastT">{text}</span>
         {hasUndo && open && (
-          <button type="button" onClick={onUndo}>
+          <button type="button" id="toastU" onClick={onUndo}>
             Undo
           </button>
         )}

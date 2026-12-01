@@ -2,6 +2,7 @@
 
 import { SerwistProvider } from "@serwist/turbopack/react";
 import type { ReactNode } from "react";
+import { AppUIProvider } from "./AppUI";
 import { Sidebar } from "./Sidebar";
 import { ToastProvider } from "./Toast";
 import { TopBar } from "./TopBar";
@@ -12,14 +13,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SerwistProvider swUrl="/serwist/sw.js" disable={process.env.NODE_ENV === "development"} reloadOnOnline={false}>
       <ToastProvider>
-        <div className="app">
-          <Sidebar />
-          <main>
-            <TopBar />
-            {children}
-          </main>
-        </div>
-        <UpdatePrompt />
+        <AppUIProvider>
+          <div className="app">
+            <Sidebar />
+            <main>
+              <TopBar />
+              {children}
+            </main>
+          </div>
+          <UpdatePrompt />
+        </AppUIProvider>
       </ToastProvider>
     </SerwistProvider>
   );

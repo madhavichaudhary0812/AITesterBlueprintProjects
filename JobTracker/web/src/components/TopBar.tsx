@@ -1,19 +1,21 @@
 "use client";
 
 import { useOnline } from "@/lib/hooks";
+import { useAppUI } from "./AppUI";
 
-/** Top bar from the prototype. Search, Add job and the bell arrive in milestones 2–3. */
+/** Top bar from the prototype. The bell arrives in milestone 3. */
 export function TopBar() {
   const online = useOnline();
+  const { openAdd, query, setQuery } = useAppUI();
   return (
     <>
       <div className="top">
-        <input className="search" type="search" placeholder="Search company or role  ( / )" aria-label="Search applications" disabled title="Coming in milestone 2" />
+        <input className="search" type="search" placeholder="Search company or role  ( / )" aria-label="Search applications" value={query} onChange={(e) => setQuery(e.target.value)} />
         <span className="sp" />
         <span className="chip rd" hidden={online}>
           Offline
         </span>
-        <button type="button" className="btn pri" disabled title="Coming in milestone 2">
+        <button type="button" className="btn pri" id="addBtn" onClick={openAdd}>
           + Add job
         </button>
         <button type="button" className="btn bell" aria-label="Notifications" disabled title="Coming in milestone 3">

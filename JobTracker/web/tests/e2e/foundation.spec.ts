@@ -4,9 +4,9 @@ test.describe("SD1: sample data through the UI", () => {
   test("loading twice never duplicates; removing leaves the empty state", async ({ page }) => {
     await page.goto("/settings");
     await page.getByRole("button", { name: "Load sample data" }).click();
-    await expect(page.getByRole("status")).toHaveText("Loaded 18 sample applications.");
+    await expect(page.getByTestId("toast")).toHaveText("Loaded 18 sample applications.");
     await page.getByRole("button", { name: "Load sample data" }).click();
-    await expect(page.getByRole("status")).toHaveText("Sample data is already loaded.");
+    await expect(page.getByTestId("toast")).toHaveText("Sample data is already loaded.");
 
     await page.getByRole("link", { name: "Today" }).click();
     await expect(page.getByTestId("tile-Applied").locator("b")).toHaveText("8");
@@ -14,7 +14,7 @@ test.describe("SD1: sample data through the UI", () => {
 
     await page.getByRole("link", { name: "Settings" }).click();
     await page.getByRole("button", { name: "Remove sample data" }).click();
-    await expect(page.getByRole("status")).toContainText("Removed 18 sample records. Your own jobs were kept.");
+    await expect(page.getByTestId("toast")).toContainText("Removed 18 sample records. Your own jobs were kept.");
 
     await page.getByRole("link", { name: "Today" }).click();
     await expect(page.getByRole("heading", { name: "Start your job search here" })).toBeVisible();
@@ -29,7 +29,7 @@ test.describe("Clear all records", () => {
     const dialog = page.getByRole("dialog", { name: "Clear all records?" });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Clear all" }).click();
-    await expect(page.getByRole("status")).toContainText("All records cleared.");
+    await expect(page.getByTestId("toast")).toContainText("All records cleared.");
     await page.getByRole("button", { name: "Undo" }).click();
 
     await page.getByRole("link", { name: "Today" }).click();

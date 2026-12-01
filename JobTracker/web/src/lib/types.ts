@@ -65,6 +65,16 @@ export interface StageEvent extends SyncFields {
   changedAt: string;
 }
 
+export type ActivityKind = "created" | "edited" | "note" | "imported";
+
+/** Timeline entries other than stage changes (PRD: ActivityEvent table). */
+export interface ActivityEvent extends SyncFields {
+  applicationId: string;
+  kind: ActivityKind;
+  detail: string;
+  at: string;
+}
+
 export interface Interview extends SyncFields {
   applicationId: string;
   round: string;
@@ -138,4 +148,5 @@ export interface Prefs {
   followUpStage: boolean;
   weeklyGoal: number;
   rules: Record<ReminderRuleKey, boolean>;
+  lastBackupAt?: string;
 }
