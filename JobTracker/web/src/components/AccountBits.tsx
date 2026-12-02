@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useAccount } from "./Account";
 
 const sinceText = (iso: string | null) => {
@@ -37,8 +38,14 @@ export function Avatar() {
   const { account } = useAccount();
   const label = account ? (account.name ?? account.email ?? "?").trim().charAt(0).toUpperCase() : "Guest";
   return (
-    <div className="av" title={account?.email ?? "Guest"}>
+    <Link
+      href="/profile"
+      className="av"
+      title={account?.email ?? "Guest"}
+      aria-label={account ? "Edit profile" : "Open profile"}
+      style={{ textDecoration: "none" }}
+    >
       {label}
-    </div>
+    </Link>
   );
 }

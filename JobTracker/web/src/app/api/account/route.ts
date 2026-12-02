@@ -15,6 +15,7 @@ export async function GET() {
         name: true,
         firstName: true,
         lastName: true,
+        currentCompany: true,
         image: true,
         emailReminders: true,
         createdAt: true,
@@ -35,6 +36,7 @@ export async function GET() {
       name: u.name,
       firstName: u.firstName,
       lastName: u.lastName,
+      currentCompany: u.currentCompany,
       pendingEmail,
       image: u.image,
       emailReminders: u.emailReminders,
@@ -51,7 +53,7 @@ export async function PATCH(req: Request) {
     const body = await readJson(req);
     if (!body) return json({ error: "A JSON request body is required" }, 400);
 
-    const hasProfile = ["firstName", "lastName", "email"].some((key) => key in body);
+    const hasProfile = ["firstName", "lastName", "email", "currentCompany"].some((key) => key in body);
     const hasReminder = "emailReminders" in body;
     if (hasProfile === hasReminder) return json({ error: "Update either profile details or email reminders" }, 400);
 
@@ -67,14 +69,21 @@ export async function PATCH(req: Request) {
       return json({ emailReminders: on });
     }
 
-    if (typeof body.firstName !== "string" || typeof body.lastName !== "string" || typeof body.email !== "string") {
-      return json({ error: "First name, last name, and email are required" }, 400);
+    if (
+      typeof body.firstName !== "string" ||
+      typeof body.lastName !== "string" ||
+      typeof body.email !== "string" ||
+      (body.currentCompany !== undefined && typeof body.currentCompany !== "string")
+    ) {
+      return json({ error: "First name, last name, and email are required; current company must be text" }, 400);
     }
     const firstName = body.firstName.trim();
     const lastName = body.lastName.trim();
+    const currentCompany = typeof body.currentCompany === "string" ? body.currentCompany.trim() : "";
     const email = body.email.trim().toLowerCase();
     if (!firstName || firstName.length > 80) return json({ error: "First name must be between 1 and 80 characters" }, 400);
     if (!lastName || lastName.length > 80) return json({ error: "Last name must be between 1 and 80 characters" }, 400);
+    if (currentCompany.length > 120) return json({ error: "Current company must be 120 characters or fewer" }, 400);
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address" }, 400);
 
     const user = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
@@ -107,10 +116,10 @@ export async function PATCH(req: Request) {
 
     const updated = await db.user.update({
       where: { id: userId },
-      data: { firstName, lastName, name: `${firstName} ${lastName}` },
+      data: { firstName, lastName, currentCompany: currentCompany || null, name: `${firstName} ${lastName}` },
       select: { email: true },
     });
-    return json({ firstName, lastName, email: updated.email, pendingEmail });
+    return json({ firstName, lastName, currentCompany: currentCompany || null, email: updated.email, pendingEmail });
   });
 }
 

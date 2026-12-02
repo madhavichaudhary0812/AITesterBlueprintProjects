@@ -61,6 +61,7 @@ test("signed-in users complete their profile and see their first name on Today",
     name: string | null;
     firstName: string | null;
     lastName: string | null;
+    currentCompany: string | null;
     pendingEmail: string | null;
     image: string | null;
     emailReminders: boolean;
@@ -72,6 +73,7 @@ test("signed-in users complete their profile and see their first name on Today",
     name: null,
     firstName: null,
     lastName: null,
+    currentCompany: null,
     pendingEmail: null,
     image: null,
     emailReminders: true,
@@ -84,10 +86,10 @@ test("signed-in users complete their profile and see their first name on Today",
       await route.fulfill({ json: profile });
       return;
     }
-    const body = route.request().postDataJSON() as { firstName: string; lastName: string; email: string };
-    profile = { ...profile, firstName: body.firstName, lastName: body.lastName, name: `${body.firstName} ${body.lastName}` };
+    const body = route.request().postDataJSON() as { firstName: string; lastName: string; currentCompany: string; email: string };
+    profile = { ...profile, firstName: body.firstName, lastName: body.lastName, currentCompany: body.currentCompany, name: `${body.firstName} ${body.lastName}` };
     await route.fulfill({
-      json: { firstName: profile.firstName, lastName: profile.lastName, email: profile.email, pendingEmail: null },
+      json: { firstName: profile.firstName, lastName: profile.lastName, currentCompany: profile.currentCompany, email: profile.email, pendingEmail: null },
     });
   });
   await page.route("**/api/sync", (route) =>
@@ -101,8 +103,12 @@ test("signed-in users complete their profile and see their first name on Today",
   await dialog.getByLabel("First name").fill("Asha");
   await dialog.getByLabel("Last name").fill("Patel");
   await dialog.getByLabel("Email").fill("person@example.com");
+  await dialog.getByLabel("Current company (optional)").fill("Example Labs");
   await dialog.getByRole("button", { name: "Save profile" }).click();
 
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole("heading", { name: "Good morning, Asha" })).toBeVisible();
+  await page.getByRole("link", { name: "Edit profile" }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(page.getByLabel("Current company (optional)")).toHaveValue("Example Labs");
 });

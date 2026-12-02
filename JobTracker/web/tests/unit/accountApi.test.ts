@@ -78,6 +78,7 @@ describe("account profile API", () => {
     const response = await PATCH(request({
       firstName: "  Asha ",
       lastName: "Patel ",
+      currentCompany: "Example Labs",
       email: "old@example.com",
     }));
 
@@ -85,11 +86,12 @@ describe("account profile API", () => {
     expect(await response.json()).toMatchObject({
       firstName: "Asha",
       lastName: "Patel",
+      currentCompany: "Example Labs",
       email: "old@example.com",
       pendingEmail: null,
     });
     expect(mocks.userUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      data: { firstName: "Asha", lastName: "Patel", name: "Asha Patel" },
+      data: { firstName: "Asha", lastName: "Patel", currentCompany: "Example Labs", name: "Asha Patel" },
     }));
     expect(mocks.sendEmailChangeVerification).not.toHaveBeenCalled();
   });

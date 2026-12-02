@@ -14,6 +14,7 @@ export interface AccountInfo {
   name: string | null;
   firstName: string | null;
   lastName: string | null;
+  currentCompany: string | null;
   pendingEmail: string | null;
   image: string | null;
   emailReminders: boolean;
@@ -258,7 +259,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       </Modal>
       {account && (
         <ProfileEditor
-          key={`${account.id}:${account.firstName ?? ""}:${account.lastName ?? ""}:${account.email ?? ""}`}
+          key={`${account.id}:${account.firstName ?? ""}:${account.lastName ?? ""}:${account.email ?? ""}:${account.currentCompany ?? ""}`}
           account={account}
           open={!loading && merge === null && (!account.firstName?.trim() || !account.lastName?.trim()) && dismissedProfileFor !== account.id}
           onClose={() => setDismissedProfileFor(account.id)}
