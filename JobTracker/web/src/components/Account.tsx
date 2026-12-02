@@ -60,7 +60,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [signInError, setSignInError] = useState<string | null>(null);
   const [signInLinkSent, setSignInLinkSent] = useState(false);
   const [sendingSignInLink, setSendingSignInLink] = useState(false);
-  const [dismissedProfileFor, setDismissedProfileFor] = useState<string | null>(null);
   const busy = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -122,7 +121,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   // First sign-in in this browser: preview the guest data before merging it (G1).
   useEffect(() => {
-    if (!account) return;
+    if (!account?.firstName?.trim() || !account.lastName?.trim()) return;
     void (async () => {
       const synced = await getMeta(db, "syncedUserId");
       if (synced === account.id) {
@@ -152,7 +151,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await authSignOut({ redirect: false });
     setAccount(null);
-    setDismissedProfileFor(null);
     setSync("idle");
     toast("Signed out. Your data stays in this browser.");
   }, [toast]);
@@ -261,8 +259,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
         <ProfileEditor
           key={`${account.id}:${account.firstName ?? ""}:${account.lastName ?? ""}:${account.email ?? ""}:${account.currentCompany ?? ""}`}
           account={account}
-          open={!loading && merge === null && (!account.firstName?.trim() || !account.lastName?.trim()) && dismissedProfileFor !== account.id}
-          onClose={() => setDismissedProfileFor(account.id)}
+          open={!loading && (!account.firstName?.trim() || !account.lastName?.trim())}
           onSaved={refresh}
         />
       )}

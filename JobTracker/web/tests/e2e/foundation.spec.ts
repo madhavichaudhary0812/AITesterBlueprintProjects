@@ -54,11 +54,11 @@ test.describe("O1 (milestone 1 part): offline", () => {
       await navigator.serviceWorker.ready;
     });
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Good morning, Madhavi" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
 
     await context.setOffline(true);
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Good morning, Madhavi" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
     await expect(page.getByText("Offline", { exact: true })).toBeVisible();
     await context.setOffline(false);
   });

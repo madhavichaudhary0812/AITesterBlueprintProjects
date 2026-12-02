@@ -55,6 +55,7 @@ test("email sign-in stays disabled when server configuration is incomplete", asy
 });
 
 test("signed-in users complete their profile and see their first name on Today", async ({ page }) => {
+  let signedIn = false;
   let profile: {
     id: string;
     email: string;
@@ -83,7 +84,7 @@ test("signed-in users complete their profile and see their first name on Today",
   await page.route("**/api/config", (route) => route.fulfill({ json: { auth: true, email: true } }));
   await page.route("**/api/account", async (route) => {
     if (route.request().method() === "GET") {
-      await route.fulfill({ json: profile });
+      await route.fulfill(signedIn ? { json: profile } : { status: 401, json: { error: "Sign in required" } });
       return;
     }
     const body = route.request().postDataJSON() as { firstName: string; lastName: string; currentCompany: string; email: string };
@@ -96,10 +97,20 @@ test("signed-in users complete their profile and see their first name on Today",
     route.fulfill({ json: { now: new Date().toISOString(), changes: {}, prefs: null } }),
   );
 
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Load sample data" }).click();
+  await expect(page.getByTestId("toast")).toHaveText("Loaded 18 sample applications.");
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
+
+  signedIn = true;
+  await page.reload();
   const dialog = page.getByRole("dialog", { name: "Edit your profile" });
   await expect(dialog).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Good morning", exact: true })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Later" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
   await dialog.getByLabel("First name").fill("Asha");
   await dialog.getByLabel("Last name").fill("Patel");
   await dialog.getByLabel("Email").fill("person@example.com");
@@ -107,6 +118,9 @@ test("signed-in users complete their profile and see their first name on Today",
   await dialog.getByRole("button", { name: "Save profile" }).click();
 
   await expect(dialog).not.toBeVisible();
+  const mergeDialog = page.getByRole("dialog", { name: "Add your data to your account" });
+  await expect(mergeDialog).toBeVisible();
+  await mergeDialog.getByRole("button", { name: "Add 18 to my account" }).click();
   await expect(page.getByRole("heading", { name: "Good morning, Asha" })).toBeVisible();
   await page.getByRole("link", { name: "Edit profile" }).click();
   await expect(page).toHaveURL(/\/profile$/);

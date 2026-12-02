@@ -62,11 +62,12 @@ export default function TodayPage() {
     .filter((r) => !r.text.startsWith(" "))
     .sort((x, y) => y.at.localeCompare(x.at))
     .slice(0, 5);
-  const greetingName = accountLoading ? "" : account ? account.firstName?.trim() ?? "" : "Madhavi";
+  const greetingName = accountLoading ? "" : account?.firstName?.trim() ?? "";
+  const greeting = greetingName ? `Good morning, ${greetingName}` : "Hello Guest";
 
   return (
     <section className="view">
-      <PageHeader title={greetingName ? `Good morning, ${greetingName}` : "Good morning"} sub={formatDay(today)} />
+      <PageHeader title={greeting} sub={formatDay(today)} />
       {apps.length > 0 && <AlertsCard />}
       {apps.length === 0 ? (
         <EmptyState title="Start your job search here" text="Add a job, install the extension, or load sample data to look around. Everything stays in this browser until you sign in." />

@@ -8,11 +8,9 @@ import { useToast } from "./Toast";
 export function ProfileForm({
   account,
   onSaved,
-  onCancel,
 }: {
   account: AccountInfo;
   onSaved: () => Promise<void>;
-  onCancel?: () => void;
 }) {
   const toast = useToast();
   const [firstName, setFirstName] = useState(account.firstName ?? "");
@@ -39,7 +37,6 @@ export function ProfileForm({
       }
       await onSaved();
       toast(result.pendingEmail ? `Profile saved. Verify ${result.pendingEmail} to change your sign-in email.` : "Profile saved.");
-      onCancel?.();
     } catch {
       setError("Couldn’t save your profile. Check your connection and try again.");
     } finally {
@@ -67,7 +64,6 @@ export function ProfileForm({
       </label>
       {error && <p role="alert" className="hint">{error}</p>}
       <div style={{ display: "flex", justifyContent: "end", gap: 8, marginTop: 4 }}>
-        {onCancel && <button type="button" className="btn" onClick={onCancel} disabled={saving}>Later</button>}
         <button type="submit" className="btn pri" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
       </div>
     </form>
@@ -77,21 +73,19 @@ export function ProfileForm({
 export function ProfileEditor({
   account,
   open,
-  onClose,
   onSaved,
 }: {
   account: AccountInfo;
   open: boolean;
-  onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
   return (
-    <Modal open={open} onClose={onClose} label="Edit your profile">
+    <Modal open={open} label="Edit your profile" dismissible={false}>
       <h2>Edit your profile</h2>
       <p className="hint" style={{ marginBottom: 14 }}>
-        Add your name for a personalized greeting. Email changes take effect after you confirm the link we send.
+        First and last name are required to continue. Email changes take effect after you confirm the link we send.
       </p>
-      <ProfileForm account={account} onSaved={onSaved} onCancel={onClose} />
+      <ProfileForm account={account} onSaved={onSaved} />
     </Modal>
   );
 }
