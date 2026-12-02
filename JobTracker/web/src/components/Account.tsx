@@ -1,6 +1,7 @@
 "use client";
 
 import { signIn as authSignIn, signOut as authSignOut } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { db } from "@/lib/db";
 import { getMeta, installSyncHooks, setMeta, syncOnce } from "@/lib/sync";
@@ -49,6 +50,8 @@ let hooksInstalled = false;
 /** Optional passwordless email sign-in and cloud sync. Guests never call the server. */
 export function AccountProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
+  const pathname = usePathname();
+  const router = useRouter();
   const [authAvailable, setAuthAvailable] = useState(false);
   const [account, setAccount] = useState<AccountInfo | null>(null);
   const [loading, setLoading] = useState(true);
@@ -170,7 +173,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       const result = await authSignIn("nodemailer", {
         email: signInEmail.trim(),
         redirect: false,
-        redirectTo: "/",
+        redirectTo: "/profile",
       });
       if (!result?.ok || !result.url) {
         setSignInError("We couldn’t send the sign-in link. Please try again later.");
@@ -263,7 +266,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           key={`${account.id}:${account.firstName ?? ""}:${account.lastName ?? ""}:${account.email ?? ""}:${account.currentCompany ?? ""}`}
           account={account}
           open={!loading && (!account.firstName?.trim() || !account.lastName?.trim())}
-          onSaved={refresh}
+          onSaved={async () => {
+            await refresh();
+            if (pathname === "/profile") router.replace("/");
+          }}
         />
       )}
     </Ctx.Provider>

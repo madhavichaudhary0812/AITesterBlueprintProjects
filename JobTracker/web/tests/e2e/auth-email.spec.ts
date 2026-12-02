@@ -42,7 +42,7 @@ test("first email sign-in sends a one-time link and offers account creation", as
   await expect.poll(() => submittedForm).not.toBe("");
   expect(new URLSearchParams(submittedForm).get("email")).toBe("madhavi@example.com");
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  expect(new URLSearchParams(submittedForm).get("callbackUrl")).toBe("/");
+  expect(new URLSearchParams(submittedForm).get("callbackUrl")).toBe("/profile");
 });
 
 test("email sign-in stays disabled when server configuration is incomplete", async ({ page }) => {
@@ -57,13 +57,14 @@ test("email sign-in stays disabled when server configuration is incomplete", asy
 test("canceling the sign-in prompt returns to guest mode", async ({ page }) => {
   await page.route("**/api/config", (route) => route.fulfill({ json: { auth: true, email: true } }));
   await page.route("**/api/account", (route) => route.fulfill({ status: 401, json: { error: "Sign in required" } }));
-  await page.goto("/profile");
+  await page.goto("/");
   await page.getByRole("button", { name: "Sign in or create account" }).click();
 
   const dialog = page.getByRole("dialog", { name: "Sign in or create an account" });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).not.toBeVisible();
+  await expect(page.getByText(/Guest mode/)).toBeVisible();
 
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
@@ -119,13 +120,13 @@ test("signed-in users complete their profile and see their first name on Today",
   await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
 
   signedIn = true;
-  await page.reload();
+  await page.goto("/profile");
   const dialog = page.getByRole("dialog", { name: "Edit your profile" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Later" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "My profile" })).toBeVisible();
   await dialog.getByLabel("First name").fill("Asha");
   await dialog.getByLabel("Last name").fill("Patel");
   await dialog.getByLabel("Email").fill("person@example.com");
