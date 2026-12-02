@@ -30,28 +30,28 @@ test("Today lists due reminders; Done removes one and Undo brings it back", asyn
   await setPermission(page, "denied");
   await loadSample(page);
   await page.getByRole("link", { name: "Today" }).click();
-  const item = dueList(page).getByTestId("due-item").filter({ hasText: "Kestrel Pay" });
+  const item = dueList(page).getByTestId("due-item").filter({ hasText: "Payoneer" });
   await expect(item).toContainText("Follow up today");
   await item.getByRole("button", { name: "Done" }).click();
   await expect(item).toHaveCount(0);
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(dueList(page).getByTestId("due-item").filter({ hasText: "Kestrel Pay" })).toHaveCount(1);
+  await expect(dueList(page).getByTestId("due-item").filter({ hasText: "Payoneer" })).toHaveCount(1);
 });
 
 test("Suggest Ghosted at 21 days offers Mark Ghosted", async ({ page }) => {
   await setPermission(page, "denied");
   await loadSample(page);
   await page.getByRole("link", { name: "Today" }).click();
-  const item = dueList(page).getByTestId("due-item").filter({ hasText: "Verdant Energy" }).filter({ hasText: "mark as Ghosted?" });
+  const item = dueList(page).getByTestId("due-item").filter({ hasText: "Clinikally" }).filter({ hasText: "mark as Ghosted?" });
   await item.getByRole("button", { name: "Mark Ghosted" }).click();
-  await expect(page.locator("#toastT")).toHaveText("Verdant Energy moved to Ghosted.");
+  await expect(page.locator("#toastT")).toHaveText("Clinikally moved to Ghosted.");
 });
 
 test("Snooze for 1 week shows when it comes back", async ({ page }) => {
   await setPermission(page, "denied");
   await loadSample(page);
   await page.getByRole("link", { name: "Today" }).click();
-  const item = dueList(page).getByTestId("due-item").filter({ hasText: "Kestrel Pay" });
+  const item = dueList(page).getByTestId("due-item").filter({ hasText: "Payoneer" });
   await item.getByRole("combobox").selectOption("7");
   await expect(page.getByTestId("toast")).toContainText("Snoozed until");
   await expect(item).toHaveCount(0);
@@ -122,17 +122,17 @@ test("Follow-ups page groups by due date; Complete moves one to Completed", asyn
   await loadSample(page);
   await page.getByRole("link", { name: "Follow-ups" }).click();
   const today = page.locator('[data-group="Due today"]');
-  const row = today.locator("li", { hasText: "Kestrel Pay" });
+  const row = today.locator("li", { hasText: "Payoneer" });
   await expect(row).toContainText("First follow-up");
   await row.getByRole("button", { name: "Complete" }).click();
-  await expect(page.locator('[data-group="Completed"]').locator("li", { hasText: "Kestrel Pay" })).toHaveCount(1);
+  await expect(page.locator('[data-group="Completed"]').locator("li", { hasText: "Payoneer" })).toHaveCount(1);
 });
 
 test("Tasks and a custom reminder can be added from the job panel", async ({ page }) => {
   await setPermission(page, "denied");
   await loadSample(page);
   await page.goto("/table");
-  await page.locator("tbody tr", { hasText: "Lumen Labs" }).click();
+  await page.locator("tbody tr", { hasText: "EY" }).click();
   const drawer = page.getByRole("complementary", { name: "Application details" });
   await drawer.getByLabel("Task", { exact: true }).fill("Send portfolio");
   await drawer.getByRole("button", { name: "Add" }).click();

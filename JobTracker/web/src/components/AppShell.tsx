@@ -3,11 +3,13 @@
 import { SerwistProvider } from "@serwist/turbopack/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { db } from "@/lib/db";
+import { refreshLegacySampleApplications } from "@/lib/sample";
 import { AccountProvider, useAccount } from "./Account";
 import { AppUIProvider } from "./AppUI";
 import { ReminderEngine } from "./ReminderEngine";
 import { Sidebar } from "./Sidebar";
-import { ToastProvider } from "./Toast";
+import { ToastProvider, useToast } from "./Toast";
 import { TopBar } from "./TopBar";
 import { UpdatePrompt } from "./UpdatePrompt";
 
@@ -16,7 +18,8 @@ const AUTH_PATHS = new Set(["/login", "/signup", "/forgot-password", "/reset-pas
 function ShellContent({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { account, accountDataReady, loading } = useAccount();
+  const { account, accountDataReady, loading, syncNow } = useAccount();
+  const toast = useToast();
   const isAuthPage = AUTH_PATHS.has(pathname);
   const profileIncomplete = Boolean(account && (!account.firstName?.trim() || !account.lastName?.trim()));
 
@@ -35,6 +38,15 @@ function ShellContent({ children }: { children: ReactNode }) {
     if (!account || isAuthPage || pathname === "/profile") return;
     window.sessionStorage.setItem("job-tracker:last-portal-path", pathname);
   }, [account, isAuthPage, pathname]);
+
+  useEffect(() => {
+    if (!account || !accountDataReady) return;
+    void refreshLegacySampleApplications(db)
+      .then((updated) => {
+        if (updated > 0) void syncNow();
+      })
+      .catch(() => toast("Could not update older QA sample roles. Reload the page to try again."));
+  }, [account, accountDataReady, syncNow, toast]);
 
   if (isAuthPage) return <>{children}</>;
   if (loading || !account || !accountDataReady || (profileIncomplete && pathname !== "/profile")) {

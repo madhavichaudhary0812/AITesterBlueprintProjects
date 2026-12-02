@@ -43,28 +43,48 @@ interface SampleApp {
 }
 
 const APPS: SampleApp[] = [
-  { company: "Kestrel Pay", role: "Senior QA Automation Engineer", locationType: "Hybrid", city: "Bengaluru", source: "LinkedIn", history: [["Wishlist", -12], ["Applied", -7]], url: "https://www.linkedin.com/jobs/search/?keywords=QA%20Automation", salaryText: "₹28–34 LPA", resume: "QA Architect v1", nextAction: "Follow up with recruiter", priority: 3, industry: "Fintech" },
-  { company: "Lumen Labs", role: "QA Automation Architect", locationType: "Remote", city: "", source: "Naukri", history: [["Wishlist", -22], ["Applied", -20], ["Screening", -13], ["Interviewing", -6]], salaryText: "₹38–45 LPA", resume: "Automation v2", nextAction: "Prepare automation architecture examples", priority: 3, industry: "Developer tools" },
-  { company: "Saffron Foods", role: "QA Engineering Manager", locationType: "On-site", city: "Pune", source: "Referral", history: [["Applied", -29], ["Screening", -26], ["Interviewing", -19], ["Offer", -5]], salaryText: "₹32 LPA", resume: "QA Lead v2", referral: "Ananya Rao", offerReplyBy: 7, nextAction: "Review the offer", priority: 2, industry: "Food and beverage" },
-  { company: "Bluepeak Analytics", role: "Lead QA Engineer — API & Data", locationType: "Hybrid", city: "Mumbai", source: "Greenhouse", history: [["Wishlist", -4]], deadline: 2, resume: "API QA v1", nextAction: "Tailor CV and apply", priority: 3, industry: "Analytics" },
-  { company: "Tarang Media", role: "Senior SDET — Web Automation", locationType: "Remote", city: "", source: "LinkedIn", history: [["Wishlist", -2]], url: "https://www.linkedin.com/jobs/search/?keywords=Senior%20SDET", deadline: 10, employmentType: "Contract", industry: "Media" },
-  { company: "Indigo Freight", role: "Senior QA Automation Engineer", locationType: "On-site", city: "Hyderabad", source: "Naukri", history: [["Applied", -2]], resume: "Automation v2", industry: "Logistics" },
-  { company: "Orbit Health", role: "QA Architect — Healthcare Platforms", locationType: "Hybrid", city: "Chennai", source: "Referral", history: [["Applied", -20], ["Screening", -15]], referral: "Vikram Shah", resume: "QA Architect v1", nextAction: "Follow up on screening", industry: "Healthcare" },
-  { company: "Nimbus Retail", role: "Principal QA Automation Engineer", locationType: "Remote", city: "", source: "Wellfound", history: [["Applied", -30], ["Screening", -23], ["Rejected", -12]], reason: "Role closed after team restructure", resume: "QA Architect v1", industry: "Retail" },
-  { company: "Verdant Energy", role: "QA Automation Lead", locationType: "On-site", city: "Gurugram", source: "Indeed", history: [["Applied", -35]], resume: "QA Lead v2", industry: "Energy" },
-  { company: "Papercraft Studio", role: "Senior Quality Engineering Lead", locationType: "Hybrid", city: "Bengaluru", source: "LinkedIn", history: [["Applied", -18], ["Screening", -12], ["Interviewing", -1]], url: "https://www.linkedin.com/jobs/search/?keywords=Quality%20Engineering%20Lead", resume: "QA Lead v2", nextAction: "Send thank-you note", priority: 2, industry: "Design agency" },
-  { company: "Cobalt Cloud", role: "Quality Engineering Architect", locationType: "Remote", city: "", source: "Lever", history: [["Applied", -8]], resume: "Automation v2", industry: "Cloud" },
-  { company: "Meridian Bank", role: "QA Delivery Architect", locationType: "On-site", city: "Mumbai", source: "Workday", history: [["Applied", -31], ["Screening", -27], ["Interviewing", -20], ["Offer", -2]], salaryText: "₹36 LPA", offerReplyBy: 13, resume: "QA Architect v1", industry: "Banking" },
-  { company: "Quill Robotics", role: "SDET — Robotics Test Platform", locationType: "Hybrid", city: "Bengaluru", source: "LinkedIn", history: [["Applied", -24], ["Withdrawn", -10]], reason: "Not a good fit", industry: "Robotics" },
-  { company: "Ferro Motors", role: "Senior Test Automation Lead", locationType: "On-site", city: "Pune", source: "Naukri", history: [["Applied", -43], ["Ghosted", -17]], industry: "Automotive" },
-  { company: "Halo Learning", role: "QA Automation Architect", locationType: "Remote", city: "", source: "Wellfound", history: [["Applied", -5]], resume: "QA Architect v1", industry: "Edtech" },
-  { company: "Sundial Travel", role: "Senior Mobile QA Engineer", locationType: "Hybrid", city: "Delhi", source: "Instahyre", history: [["Applied", -2]], url: "https://www.instahyre.com/", resume: "Mobile QA v1", industry: "Travel" },
-  { company: "Lotus Fintech", role: "QA Automation Consultant", locationType: "Hybrid", city: "Bengaluru", source: "Referral", history: [["Applied", -1]], resume: "QA Lead v2", employmentType: "Contract", industry: "Fintech" },
-  { company: "Peak Logistics", role: "QA Program Lead", locationType: "On-site", city: "Chennai", source: "Naukri", history: [["Applied", 0]], resume: "QA Architect v1", industry: "Logistics" },
+  { company: "Payoneer", role: "QA Lead", locationType: "Hybrid", city: "Gurugram", source: "LinkedIn", history: [["Wishlist", -12], ["Applied", -7]], url: "https://www.linkedin.com/jobs/search/?keywords=Payoneer%20QA%20Lead", resume: "QA Lead v2", nextAction: "Follow up with recruiter", priority: 3, industry: "Fintech" },
+  { company: "EY", role: "Automation Test Lead", locationType: "Hybrid", city: "Gurugram", source: "LinkedIn", history: [["Wishlist", -22], ["Applied", -20], ["Screening", -13], ["Interviewing", -6]], salaryText: "Contact employer", resume: "QA Architect v1", nextAction: "Prepare automation architecture examples", priority: 3, industry: "Professional services" },
+  { company: "Konrad", role: "QA Team Lead", locationType: "On-site", city: "Gurugram", source: "LinkedIn", history: [["Applied", -29], ["Screening", -26], ["Interviewing", -19], ["Offer", -5]], salaryText: "Contact employer", resume: "QA Lead v2", referral: "Ananya Rao", offerReplyBy: 7, nextAction: "Review the offer", priority: 2, industry: "Technology" },
+  { company: "IBM", role: "Quality Engineer - Automation", locationType: "Hybrid", city: "Gurugram", source: "LinkedIn", history: [["Wishlist", -4]], deadline: 2, resume: "API QA v1", nextAction: "Tailor CV and apply", priority: 3, industry: "Technology" },
+  { company: "The NineHertz", role: "Lead - QA Automation", locationType: "On-site", city: "Gurugram", source: "LinkedIn", history: [["Wishlist", -2]], url: "https://www.linkedin.com/jobs/search/?keywords=The%20NineHertz%20QA%20Automation", deadline: 10, industry: "Software services" },
+  { company: "Pineswift Technologies", role: "QA Automation", locationType: "Hybrid", city: "Gurugram", source: "LinkedIn", history: [["Applied", -2]], resume: "Automation v2", industry: "Technology" },
+  { company: "Meritto", role: "QA Automation", locationType: "Hybrid", city: "Gurgaon", source: "LinkedIn", history: [["Applied", -20], ["Screening", -15]], referral: "Vikram Shah", resume: "QA Architect v1", nextAction: "Follow up on screening", industry: "Education technology" },
+  { company: "Ginesys", role: "QA Engineer", locationType: "On-site", city: "Gurgaon", source: "LinkedIn", history: [["Applied", -30], ["Screening", -23], ["Rejected", -12]], reason: "Role closed after team restructure", resume: "QA Architect v1", industry: "Retail technology" },
+  { company: "Clinikally", role: "Lead QA Engineer", locationType: "On-site", city: "Gurugram", source: "LinkedIn", history: [["Applied", -35]], salaryText: "₹10–16 LPA", resume: "QA Lead v2", industry: "Healthcare" },
+  { company: "Weekday AI", role: "QA Automation 3 / SDET3", locationType: "On-site", city: "Gurugram", source: "LinkedIn", history: [["Applied", -18], ["Screening", -12], ["Interviewing", -1]], salaryText: "₹15–70 LPA", resume: "Automation v2", nextAction: "Send thank-you note", priority: 2, industry: "Technology" },
+  { company: "Sciometrix", role: "Senior QA Automation Engineer", locationType: "On-site", city: "Gurgaon", source: "LinkedIn", history: [["Applied", -8]], resume: "QA Architect v1", industry: "Healthcare technology" },
+  { company: "SourcingXPress", role: "Senior QA | API Testing | Web & Mobile", locationType: "Hybrid", city: "Gurugram", source: "LinkedIn", history: [["Applied", -31], ["Screening", -27], ["Interviewing", -20], ["Offer", -2]], salaryText: "₹7–16 LPA", offerReplyBy: 13, resume: "API QA v1", industry: "Technology" },
+  { company: "GSPANN Technologies, Inc", role: "QA Automation Lead — Java/Selenium", locationType: "Hybrid", city: "Gurugram", source: "LinkedIn", history: [["Applied", -24], ["Withdrawn", -10]], reason: "Not a good fit", industry: "Technology consulting" },
+  { company: "Sage", role: "Sr. QA Analyst", locationType: "Remote", city: "Gurugram", source: "LinkedIn", history: [["Applied", -43], ["Ghosted", -17]], industry: "Software" },
+  { company: "Syfe", role: "QA Engineer II - India", locationType: "On-site", city: "Gurugram", source: "LinkedIn", history: [["Applied", -5]], resume: "QA Architect v1", industry: "Financial technology" },
+  { company: "Stryker", role: "Senior Software Engineer - Automation Testing", locationType: "Hybrid", city: "Gurugram", source: "LinkedIn", history: [["Applied", -2]], resume: "Automation v2", industry: "Medical technology" },
+  { company: "Kite", role: "SDET – I (Software Development Engineer in Test)", locationType: "Hybrid", city: "Gurgaon", source: "LinkedIn", history: [["Applied", -1]], resume: "Automation v2", industry: "Technology" },
+  { company: "MBSL", role: "Software Test Engineer (Manual & Automation)", locationType: "On-site", city: "Gurugram", source: "LinkedIn", history: [["Applied", 0]], resume: "API QA v1", industry: "Technology services" },
 ];
 
 const appId = (i: number) => `sample-app-${String(i + 1).padStart(2, "0")}`;
 const appIdByCompany = (company: string) => appId(APPS.findIndex((a) => a.company === company));
+const LEGACY_SAMPLE_IDENTITIES: Record<string, { company: string; role: string }[]> = {
+  "sample-app-01": [{ company: "Kestrel Pay", role: "Product Designer" }, { company: "Kestrel Pay", role: "Senior QA Automation Engineer" }],
+  "sample-app-02": [{ company: "Lumen Labs", role: "Frontend Engineer" }, { company: "Lumen Labs", role: "QA Automation Architect" }],
+  "sample-app-03": [{ company: "Saffron Foods", role: "HR Generalist" }, { company: "Saffron Foods", role: "QA Engineering Manager" }],
+  "sample-app-04": [{ company: "Bluepeak Analytics", role: "Data Analyst" }, { company: "Bluepeak Analytics", role: "Lead QA Engineer — API & Data" }],
+  "sample-app-05": [{ company: "Tarang Media", role: "UX Writer" }, { company: "Tarang Media", role: "Senior SDET — Web Automation" }],
+  "sample-app-06": [{ company: "Indigo Freight", role: "Backend Developer" }, { company: "Indigo Freight", role: "Senior QA Automation Engineer" }],
+  "sample-app-07": [{ company: "Orbit Health", role: "QA Engineer" }, { company: "Orbit Health", role: "QA Architect — Healthcare Platforms" }],
+  "sample-app-08": [{ company: "Nimbus Retail", role: "Full Stack Developer" }, { company: "Nimbus Retail", role: "Principal QA Automation Engineer" }],
+  "sample-app-09": [{ company: "Verdant Energy", role: "Product Analyst" }, { company: "Verdant Energy", role: "QA Automation Lead" }],
+  "sample-app-10": [{ company: "Papercraft Studio", role: "Content Designer" }, { company: "Papercraft Studio", role: "Senior Quality Engineering Lead" }],
+  "sample-app-11": [{ company: "Cobalt Cloud", role: "Senior Platform Engineer – Infrastructure Reliability & Developer Experience" }, { company: "Cobalt Cloud", role: "Quality Engineering Architect" }],
+  "sample-app-12": [{ company: "Meridian Bank", role: "Business Analyst" }, { company: "Meridian Bank", role: "QA Delivery Architect" }],
+  "sample-app-13": [{ company: "Quill Robotics", role: "ML Engineer" }, { company: "Quill Robotics", role: "SDET — Robotics Test Platform" }],
+  "sample-app-14": [{ company: "Ferro Motors", role: "Data Engineer" }, { company: "Ferro Motors", role: "Senior Test Automation Lead" }],
+  "sample-app-15": [{ company: "Halo Learning", role: "Product Designer" }, { company: "Halo Learning", role: "QA Automation Architect" }],
+  "sample-app-16": [{ company: "Sundial Travel", role: "UI Designer" }, { company: "Sundial Travel", role: "Senior Mobile QA Engineer" }],
+  "sample-app-17": [{ company: "Lotus Fintech", role: "Product Analyst" }, { company: "Lotus Fintech", role: "QA Automation Consultant" }],
+  "sample-app-18": [{ company: "Peak Logistics", role: "Operations Analyst" }, { company: "Peak Logistics", role: "QA Program Lead" }],
+};
 
 export interface SampleData {
   applications: Application[];
@@ -143,38 +163,38 @@ export function buildSampleData(today: Date): SampleData {
     prepNotes,
   });
   const interviews: Interview[] = [
-    iv(1, "Lumen Labs", 1, 15, {
+    iv(1, "EY", 1, 15, {
       round: "Technical", mode: "Video", interviewer: "Meera Iyer", notes: "QA automation architect practice round",
       questions: [
         qaQuestion("sample-q-architecture", "System Design", "How would you design a maintainable automation strategy for a product used by several engineering teams?", "Start with risk and user journeys, then define API and UI layers, shared fixtures, reliable test data, parallel CI runs, and clear ownership. Measure escaped defects and feedback time rather than raw test count.", "Hard", "Use a real project example and explain the trade-offs you made."),
         qaQuestion("sample-q-playwright", "Technical", "How do you keep a Playwright suite reliable and fast in CI?", "Use role-based locators, isolated fixtures, deterministic test data, parallel workers, and traces for diagnosis. Keep critical smoke coverage fast; quarantine flaky tests only with an owner and a fix deadline.", "Medium", "Be ready to discuss a specific flaky-test root cause and its prevention."),
       ],
     }),
-    iv(2, "Papercraft Studio", 2, 11, {
+    iv(2, "Weekday AI", 2, 11, {
       round: "Manager", mode: "Video", interviewer: "Kabir Das", notes: "Quality leadership and cross-team influence",
       questions: [
         qaQuestion("sample-q-leadership", "Managerial", "How would you raise quality standards across teams without slowing delivery?", "Agree on a small set of risk-based quality gates with engineering, make reusable patterns easy to adopt, and use defect trends and cycle time to guide improvements. Coach teams instead of making QA a final approval step.", "Hard", "Describe how you influenced teams and measured adoption."),
       ],
     }),
-    iv(3, "Papercraft Studio", -1, 11, {
+    iv(3, "Weekday AI", -1, 11, {
       round: "HR screen", mode: "Phone", interviewer: "Riya Menon", selfRating: 4, result: "Passed", nextRound: `Manager round ${short(2)}`, notes: "Discussed senior QA experience and collaboration",
       questions: [
         qaQuestion("sample-q-experience", "Behavioural", "Tell me about a quality improvement you led across a product team.", "Use a concise situation, action, and result: explain the customer or delivery risk, how you aligned the team, and what measurable outcome changed.", "Medium", "Replace this outline with your own truthful example and metrics."),
       ],
     }),
-    iv(4, "Lumen Labs", -6, 16, {
+    iv(4, "EY", -6, 16, {
       round: "HR screen", mode: "Video", interviewer: "Meera Iyer", selfRating: 5, result: "Passed", nextRound: `Technical round ${short(1)}`, notes: "Senior QA role and remote collaboration",
       questions: [
         qaQuestion("sample-q-motivation", "HR", "Why are you interested in a QA Automation Architect role?", "Connect the role to building sustainable quality practices, enabling teams with automation, and improving customer confidence. Keep the answer specific to the organization and your actual experience.", "Easy", "Personalize this answer before using it in a real interview."),
       ],
     }),
-    iv(5, "Meridian Bank", -8, 10, {
+    iv(5, "SourcingXPress", -8, 10, {
       round: "Final", mode: "On-site", interviewer: "Panel of 3", selfRating: 3, result: "Offer", nextRound: "Offer received", notes: "Final QA architecture and risk review",
       questions: [
         qaQuestion("sample-q-api", "Technical", "How would you validate a critical banking API beyond its happy path?", "Cover schema and contract checks, authorization boundaries, invalid and boundary inputs, idempotency, data integrity, audit events, and resilience. Prioritize cases by transaction and customer impact.", "Hard", "Mention safe handling of sensitive test data and environment controls."),
       ],
     }),
-    iv(6, "Saffron Foods", -12, 12, {
+    iv(6, "Konrad", -12, 12, {
       round: "Final", mode: "On-site", interviewer: "Head of HR", selfRating: 4, result: "Offer", nextRound: "Offer received", notes: "Quality strategy, mentoring, and team fit",
       questions: [
         qaQuestion("sample-q-risk", "Technical", "How do you build a risk-based test plan when release time is limited?", "Map critical user journeys and changed components, assess impact and likelihood, then focus testing on high-risk paths and integrations. State residual risks clearly so product and engineering can make an informed release decision.", "Medium", "Use an example where you balanced coverage, risk, and release timing."),
@@ -192,16 +212,16 @@ export function buildSampleData(today: Date): SampleData {
     referralStatus,
   });
   const contacts: Contact[] = [
-    ct(1, "Ananya Rao", "Saffron Foods", "Talent partner", -4, "Submitted"),
-    ct(2, "Vikram Shah", "Orbit Health", "QA director", -13, "Submitted"),
-    ct(3, "Meera Iyer", "Lumen Labs", "Technical recruiter", -6, "None"),
-    ct(4, "Arjun Nair", "Cobalt Cloud", "Quality engineering director", -33, "Asked"),
-    ct(5, "Sana Qureshi", "Lotus Fintech", "QA engineering manager", -3, "Agreed"),
+    ct(1, "Ananya Rao", "Konrad", "Talent partner", -4, "Submitted"),
+    ct(2, "Vikram Shah", "Meritto", "QA lead", -13, "Submitted"),
+    ct(3, "Meera Iyer", "EY", "Technical recruiter", -6, "None"),
+    ct(4, "Arjun Nair", "SourcingXPress", "Quality engineering director", -33, "Asked"),
+    ct(5, "Sana Qureshi", "Payoneer", "QA engineering manager", -3, "Agreed"),
   ];
 
   const offers: Offer[] = [
-    { ...base, id: "sample-offer-1", applicationId: appIdByCompany("Meridian Bank"), base: 32, bonus: 3, stock: 2, noticePeriod: "60 days", joiningDate: day(61), location: "Mumbai · On-site", deadline: day(13), benefits: "Health cover, PF, annual learning budget" },
-    { ...base, id: "sample-offer-2", applicationId: appIdByCompany("Saffron Foods"), base: 29, bonus: 2.5, stock: 0, noticePeriod: "30 days", joiningDate: day(33), location: "Pune · On-site", deadline: day(7), benefits: "Health cover, meals, flexible leave" },
+    { ...base, id: "sample-offer-1", applicationId: appIdByCompany("SourcingXPress"), base: 14, bonus: 1, stock: 0, noticePeriod: "60 days", joiningDate: day(61), location: "Gurugram · Hybrid", deadline: day(13), benefits: "Health cover, annual learning budget" },
+    { ...base, id: "sample-offer-2", applicationId: appIdByCompany("Konrad"), base: 29, bonus: 2.5, stock: 0, noticePeriod: "30 days", joiningDate: day(33), location: "Gurugram · On-site", deadline: day(7), benefits: "Health cover, flexible leave" },
   ];
 
   const rv = (n: number, label: string, targetRole: string, skillsFocus: string, preferred = false): ResumeVersion => ({
@@ -221,7 +241,7 @@ export function buildSampleData(today: Date): SampleData {
   ];
 
   const tasks: Task[] = [
-    { ...base, id: "sample-task-1", applicationId: appIdByCompany("Bluepeak Analytics"), title: "Update CV", detail: "API and data QA version for Bluepeak Analytics" },
+    { ...base, id: "sample-task-1", applicationId: appIdByCompany("IBM"), title: "Update CV", detail: "Automation QA version for IBM" },
   ];
 
   const gl = (n: number, title: string, progress: number, target: number, unit: string): Goal => ({
@@ -243,6 +263,32 @@ export function buildSampleData(today: Date): SampleData {
   ];
 
   return { applications, stageEvents, interviews, contacts, offers, resumes, tasks, goals };
+}
+
+/** Updates only unchanged, older sample job listings; real or customized records are left alone. */
+export async function refreshLegacySampleApplications(d: JobTrackerDb, today = new Date()): Promise<number> {
+  const seeded = new Map(buildSampleData(today).applications.map((application) => [application.id, application]));
+  let updated = 0;
+  await d.transaction("rw", d.applications, async () => {
+    for (const [id, oldIdentities] of Object.entries(LEGACY_SAMPLE_IDENTITIES)) {
+      const current = await d.applications.get(id);
+      const replacement = seeded.get(id);
+      if (!current?.isSample || !replacement || !oldIdentities.some((old) => old.company === current.company && old.role === current.role)) continue;
+      await d.applications.update(id, {
+        company: replacement.company,
+        role: replacement.role,
+        locationType: replacement.locationType,
+        city: replacement.city,
+        source: replacement.source,
+        url: replacement.url,
+        salaryText: replacement.salaryText,
+        resume: replacement.resume,
+        updatedAt: nowIso(),
+      });
+      updated++;
+    }
+  });
+  return updated;
 }
 
 /** Adds only the sample records that are missing. Returns how many applications were added. */

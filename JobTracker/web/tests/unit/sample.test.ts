@@ -4,6 +4,7 @@ import {
   buildSampleData,
   clearAllRecords,
   loadSampleData,
+  refreshLegacySampleApplications,
   removeSampleData,
   restoreSnapshot,
   takeSnapshot,
@@ -73,16 +74,16 @@ describe("SD1: sample data", () => {
 describe("sample dates are relative to today", () => {
   it("matches the prototype when today is 2 Dec 2026", () => {
     const s = buildSampleData(TODAY);
-    const kestrel = s.applications.find((a) => a.company === "Kestrel Pay");
-    expect(kestrel?.stage).toBe("Applied");
-    expect(new Date(kestrel?.appliedAt ?? "").getDate()).toBe(25);
-    expect(s.applications.find((a) => a.company === "Bluepeak Analytics")?.deadline).toBe("2026-12-04");
-    expect(s.applications.find((a) => a.company === "Saffron Foods")?.offerReplyBy).toBe("2026-12-09");
+    const payoneer = s.applications.find((a) => a.company === "Payoneer");
+    expect(payoneer?.stage).toBe("Applied");
+    expect(new Date(payoneer?.appliedAt ?? "").getDate()).toBe(25);
+    expect(s.applications.find((a) => a.company === "IBM")?.deadline).toBe("2026-12-04");
+    expect(s.applications.find((a) => a.company === "Konrad")?.offerReplyBy).toBe("2026-12-09");
   });
 
   it("shifts with the current date", () => {
     const s = buildSampleData(new Date(2027, 0, 10));
-    expect(s.applications.find((a) => a.company === "Bluepeak Analytics")?.deadline).toBe("2027-01-12");
+    expect(s.applications.find((a) => a.company === "IBM")?.deadline).toBe("2027-01-12");
   });
 
   it("keeps a stage history that ends in the current stage", () => {
@@ -97,10 +98,26 @@ describe("sample dates are relative to today", () => {
   it("provides senior QA roles, private practice questions, and measurable goals", () => {
     const s = buildSampleData(TODAY);
     expect(s.applications).toHaveLength(18);
-    expect(s.applications.every((app) => /QA|SDET|Quality|Test Automation/i.test(app.role))).toBe(true);
+    expect(s.applications.every((app) => /QA|SDET|Quality|Test/i.test(app.role))).toBe(true);
     expect(s.interviews.flatMap((interview) => interview.questions ?? []).some((question) => /Playwright|automation strategy/i.test(question.question))).toBe(true);
     expect(s.goals.every((goal) => typeof goal.progress === "number" && typeof goal.target === "number")).toBe(true);
     expect(s.contacts.some((contact) => /QA|quality/i.test(contact.role))).toBe(true);
+  });
+
+  it("refreshes old sample job titles without changing real or edited applications", async () => {
+    const sample = buildSampleData(TODAY).applications;
+    const oldSample = { ...sample[0], company: "Kestrel Pay", role: "Product Designer", notes: "Keep this sample note." };
+    const realJob = { ...sample[1], role: "My custom role", isSample: false };
+    await db.applications.bulkAdd([oldSample, realJob]);
+
+    expect(await refreshLegacySampleApplications(db, TODAY)).toBe(1);
+    expect(await db.applications.get(oldSample.id)).toMatchObject({
+      company: "Payoneer",
+      role: "QA Lead",
+      notes: "Keep this sample note.",
+    });
+    expect((await db.applications.get(realJob.id))?.role).toBe("My custom role");
+    expect(await refreshLegacySampleApplications(db, TODAY)).toBe(0);
   });
 });
 

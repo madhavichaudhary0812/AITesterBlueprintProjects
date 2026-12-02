@@ -46,8 +46,8 @@ test("Add job saves, then the same company + role shows the duplicate warning", 
 test("C1: card shows resume tag, days since applied, link icon and stage-colour border", async ({ page }) => {
   await loadSample(page);
   await page.goto("/board");
-  const c = card(page, "Kestrel Pay");
-  await expect(c.locator(".cv")).toHaveText("Design v3");
+  const c = card(page, "Payoneer");
+  await expect(c.locator(".cv")).toHaveText("QA Lead v2");
   await expect(c).toContainText("Applied 7 d ago");
   const link = c.getByRole("link", { name: "Open LinkedIn posting" });
   await expect(link).toHaveAttribute("target", "_blank");
@@ -59,48 +59,48 @@ test("C1: card shows resume tag, days since applied, link icon and stage-colour 
 test("E1: clearing company in the detail panel blocks Save with 'Company is required'", async ({ page }) => {
   await loadSample(page);
   await page.goto("/board");
-  await card(page, "Kestrel Pay").locator(".kc .m").first().click();
+  await card(page, "Payoneer").locator(".kc .m").first().click();
   const drawer = page.getByRole("complementary", { name: "Application details" });
   await drawer.getByLabel("Company *").fill("");
   await drawer.getByRole("button", { name: "Save", exact: true }).click();
   await expect(drawer.getByText("Company is required")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(card(page, "Kestrel Pay")).toHaveCount(1);
+  await expect(card(page, "Payoneer")).toHaveCount(1);
 });
 
 test("X1: delete asks for confirmation, then Undo brings the job back unchanged", async ({ page }) => {
   await loadSample(page);
   await page.goto("/board");
-  await card(page, "Kestrel Pay").locator(".kc .m").first().click();
+  await card(page, "Payoneer").locator(".kc .m").first().click();
   await page.getByRole("complementary", { name: "Application details" }).getByRole("button", { name: "Delete" }).click();
-  await page.getByRole("dialog", { name: "Delete Kestrel Pay?" }).getByRole("button", { name: "Delete" }).click();
-  await expect(card(page, "Kestrel Pay")).toHaveCount(0);
-  await expect(toast(page)).toContainText("Kestrel Pay deleted.");
+  await page.getByRole("dialog", { name: "Delete Payoneer?" }).getByRole("button", { name: "Delete" }).click();
+  await expect(card(page, "Payoneer")).toHaveCount(0);
+  await expect(toast(page)).toContainText("Payoneer deleted.");
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(card(page, "Kestrel Pay")).toHaveCount(1);
-  await expect(card(page, "Kestrel Pay")).toContainText("Applied 7 d ago");
+  await expect(card(page, "Payoneer")).toHaveCount(1);
+  await expect(card(page, "Payoneer")).toContainText("Applied 7 d ago");
 });
 
 test("K1: Space, arrow right, Space moves the card one stage and announces it", async ({ page }) => {
   await loadSample(page);
   await page.goto("/board");
-  const c = card(page, "Kestrel Pay");
+  const c = card(page, "Payoneer");
   const live = page.locator('[id^="DndLiveRegion"]');
   await c.focus();
   await page.keyboard.press("Space");
-  await expect(live).toHaveText("Kestrel Pay is over Applied.");
+  await expect(live).toHaveText("Payoneer is over Applied.");
   await expect(c).toHaveClass(/dragging/);
   await page.keyboard.press("ArrowRight");
-  await expect(live).toHaveText("Kestrel Pay is over Screening.");
+  await expect(live).toHaveText("Payoneer is over Screening.");
   await page.keyboard.press("Space");
-  await expect(live).toHaveText("Kestrel Pay moved to Screening.");
-  await expect(column(page, "Screening").locator(".kc .co", { hasText: "Kestrel Pay" })).toBeVisible();
+  await expect(live).toHaveText("Payoneer moved to Screening.");
+  await expect(column(page, "Screening").locator(".kc .co", { hasText: "Payoneer" })).toBeVisible();
 });
 
 test("A1: dragging a Wishlist job to Applied sets the applied date to today", async ({ page }) => {
   await loadSample(page);
   await page.goto("/board");
-  const from = card(page, "Bluepeak Analytics");
+  const from = card(page, "IBM");
   const to = column(page, "Applied");
   const a = (await from.boundingBox())!;
   const b = (await to.boundingBox())!;
@@ -109,9 +109,9 @@ test("A1: dragging a Wishlist job to Applied sets the applied date to today", as
   await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2, { steps: 5 });
   await page.mouse.move(b.x + b.width / 2, b.y + 60, { steps: 15 });
   await page.mouse.up();
-  const moved = to.locator(".kc", { hasText: "Bluepeak Analytics" });
+  const moved = to.locator(".kc", { hasText: "IBM" });
   await expect(moved).toContainText("Applied today");
-  await card(page, "Bluepeak Analytics").locator(".kc .m").first().click();
+  await card(page, "IBM").locator(".kc .m").first().click();
   const applied = page.getByRole("complementary", { name: "Application details" }).getByLabel("Applied", { exact: true });
   const d = new Date();
   const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -131,10 +131,10 @@ test("I1 via the UI: CSV import with preview, mapping and an error report", asyn
 
 test("Search in the top bar filters the table", async ({ page }) => {
   await loadSample(page);
-  await page.getByRole("searchbox", { name: "Search applications" }).fill("lumen");
+  await page.getByRole("searchbox", { name: "Search applications" }).fill("payoneer");
   await expect(page).toHaveURL(/\/table$/);
   await expect(page.locator("tbody tr")).toHaveCount(1);
-  await expect(page.locator("tbody tr")).toContainText("Lumen Labs");
+  await expect(page.locator("tbody tr")).toContainText("Payoneer");
 });
 
 test("Today stage tile opens the table filtered by that stage", async ({ page }) => {
