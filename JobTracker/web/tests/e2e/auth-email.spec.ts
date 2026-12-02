@@ -53,3 +53,56 @@ test("email sign-in stays disabled when server configuration is incomplete", asy
   await expect(signInButton).toBeDisabled();
   await expect(signInButton).toHaveAttribute("title", "Email sign-in isn’t set up on this server yet");
 });
+
+test("signed-in users complete their profile and see their first name on Today", async ({ page }) => {
+  let profile: {
+    id: string;
+    email: string;
+    name: string | null;
+    firstName: string | null;
+    lastName: string | null;
+    pendingEmail: string | null;
+    image: string | null;
+    emailReminders: boolean;
+    emailAvailable: boolean;
+    memberSince: string;
+  } = {
+    id: "user-1",
+    email: "person@example.com",
+    name: null,
+    firstName: null,
+    lastName: null,
+    pendingEmail: null,
+    image: null,
+    emailReminders: true,
+    emailAvailable: true,
+    memberSince: "2026-12-01T00:00:00.000Z",
+  };
+  await page.route("**/api/config", (route) => route.fulfill({ json: { auth: true, email: true } }));
+  await page.route("**/api/account", async (route) => {
+    if (route.request().method() === "GET") {
+      await route.fulfill({ json: profile });
+      return;
+    }
+    const body = route.request().postDataJSON() as { firstName: string; lastName: string; email: string };
+    profile = { ...profile, firstName: body.firstName, lastName: body.lastName, name: `${body.firstName} ${body.lastName}` };
+    await route.fulfill({
+      json: { firstName: profile.firstName, lastName: profile.lastName, email: profile.email, pendingEmail: null },
+    });
+  });
+  await page.route("**/api/sync", (route) =>
+    route.fulfill({ json: { now: new Date().toISOString(), changes: {}, prefs: null } }),
+  );
+
+  await page.goto("/");
+  const dialog = page.getByRole("dialog", { name: "Edit your profile" });
+  await expect(dialog).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Good morning", exact: true })).toBeVisible();
+  await dialog.getByLabel("First name").fill("Asha");
+  await dialog.getByLabel("Last name").fill("Patel");
+  await dialog.getByLabel("Email").fill("person@example.com");
+  await dialog.getByRole("button", { name: "Save profile" }).click();
+
+  await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole("heading", { name: "Good morning, Asha" })).toBeVisible();
+});

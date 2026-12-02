@@ -5,12 +5,16 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { db } from "@/lib/db";
 import { getMeta, installSyncHooks, setMeta, syncOnce } from "@/lib/sync";
 import { Modal } from "./Modal";
+import { ProfileEditor } from "./ProfileEditor";
 import { useToast } from "./Toast";
 
 export interface AccountInfo {
   id: string;
   email: string | null;
   name: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  pendingEmail: string | null;
   image: string | null;
   emailReminders: boolean;
   emailAvailable: boolean;
@@ -55,6 +59,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [signInError, setSignInError] = useState<string | null>(null);
   const [signInLinkSent, setSignInLinkSent] = useState(false);
   const [sendingSignInLink, setSendingSignInLink] = useState(false);
+  const [dismissedProfileFor, setDismissedProfileFor] = useState<string | null>(null);
   const busy = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -146,6 +151,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await authSignOut({ redirect: false });
     setAccount(null);
+    setDismissedProfileFor(null);
     setSync("idle");
     toast("Signed out. Your data stays in this browser.");
   }, [toast]);
@@ -250,6 +256,15 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           </button>
         </div>
       </Modal>
+      {account && (
+        <ProfileEditor
+          key={`${account.id}:${account.firstName ?? ""}:${account.lastName ?? ""}:${account.email ?? ""}`}
+          account={account}
+          open={!loading && merge === null && (!account.firstName?.trim() || !account.lastName?.trim()) && dismissedProfileFor !== account.id}
+          onClose={() => setDismissedProfileFor(account.id)}
+          onSaved={refresh}
+        />
+      )}
     </Ctx.Provider>
   );
 }

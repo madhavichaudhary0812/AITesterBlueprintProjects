@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ConfirmDialog, type ConfirmButton } from "@/components/ConfirmDialog";
 import { useAccount } from "@/components/Account";
+import { ProfileEditor } from "@/components/ProfileEditor";
 import { ImportDialog } from "@/components/ImportDialog";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { PageHeader } from "@/components/PageHeader";
@@ -29,6 +30,7 @@ export default function SettingsPage() {
   const [theme, setTheme] = useState<Theme>("light");
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const [importFile, setImportFile] = useState<File | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
   const { account, authAvailable, signIn, signOut, refresh } = useAccount();
 
   const toggleEmail = async (on: boolean) => {
@@ -121,15 +123,29 @@ export default function SettingsPage() {
         <div className="card">
           <h2>Account</h2>
           {account ? (
-            <div className="rowx">
-              <div>
-                <b>Signed in as {account.email}</b>
-                <p>Data is backed up in the cloud and on this device, and syncs across your devices.</p>
+            <>
+              <div className="rowx">
+                <div>
+                  <b>{[account.firstName, account.lastName].filter(Boolean).join(" ") || "Complete your profile"}</b>
+                  <p>Signed in as {account.email}. Data syncs across your devices.</p>
+                  {account.pendingEmail && <p className="hint">Confirm the link sent to {account.pendingEmail} to change your sign-in email.</p>}
+                </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <button type="button" className="btn" onClick={() => setProfileOpen(true)}>Edit profile</button>
+                  <button type="button" className="btn" onClick={signOut}>Sign out</button>
+                </div>
               </div>
-              <button type="button" className="btn" onClick={signOut}>
-                Sign out
-              </button>
-            </div>
+              <ProfileEditor
+                key={`${account.id}:${account.firstName ?? ""}:${account.lastName ?? ""}:${account.email ?? ""}`}
+                account={account}
+                open={profileOpen}
+                onClose={() => setProfileOpen(false)}
+                onSaved={async () => {
+                  setProfileOpen(false);
+                  await refresh();
+                }}
+              />
+            </>
           ) : (
             <div className="rowx">
               <div>

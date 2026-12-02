@@ -3,6 +3,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import { useAccount } from "@/components/Account";
 import { AlertsCard } from "@/components/AlertsCard";
 import { useAppUI } from "@/components/AppUI";
 import { DueCard } from "@/components/DueCard";
@@ -22,6 +23,7 @@ export default function TodayPage() {
   const events = useStageEvents();
   const interviews = useInterviews();
   const { followUpStage, weeklyGoal } = usePrefs();
+  const { account, loading: accountLoading } = useAccount();
   const { openJob, setStageFilter } = useAppUI();
   const router = useRouter();
   const today = useMemo(() => new Date(), []);
@@ -60,10 +62,11 @@ export default function TodayPage() {
     .filter((r) => !r.text.startsWith(" "))
     .sort((x, y) => y.at.localeCompare(x.at))
     .slice(0, 5);
+  const greetingName = accountLoading ? "" : account ? account.firstName?.trim() ?? "" : "Madhavi";
 
   return (
     <section className="view">
-      <PageHeader title="Good morning, Madhavi" sub={formatDay(today)} />
+      <PageHeader title={greetingName ? `Good morning, ${greetingName}` : "Good morning"} sub={formatDay(today)} />
       {apps.length > 0 && <AlertsCard />}
       {apps.length === 0 ? (
         <EmptyState title="Start your job search here" text="Add a job, install the extension, or load sample data to look around. Everything stays in this browser until you sign in." />

@@ -53,6 +53,8 @@ Sign-in needs a reachable PostgreSQL database plus `AUTH_SECRET`, `GMAIL_USER`, 
 
 In Vercel, set the same variables under the project's Environment Variables and redeploy. Guest mode is expected while any required value is missing. Gmail SMTP has sending limits, so it is suitable for low-volume testing; a transactional email service may be needed if usage grows. No Gmail inbox access is requested.
 
+After sign-in, users can set first and last name for the Today greeting and edit their profile in Settings. A changed sign-in email takes effect only after confirming the verification link sent to the new address.
+
 ## Checks
 
 ```bash

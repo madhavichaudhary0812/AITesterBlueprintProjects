@@ -16,6 +16,8 @@ datasource db {
 model User {
   id             String    @id @default(cuid())
   name           String?
+  firstName      String?
+  lastName       String?
   email          String?   @unique
   emailVerified  DateTime?
   image          String?
@@ -30,6 +32,7 @@ model User {
 
   accounts              Account[]
   sessions              Session[]
+  emailChangeTokens     EmailChangeToken[]
   applications          Application[]
   stageEvents           StageEvent[]
   activityEvents        ActivityEvent[]
@@ -75,6 +78,18 @@ model VerificationToken {
   expires    DateTime
 
   @@id([identifier, token])
+}
+
+model EmailChangeToken {
+  tokenHash String   @id
+  userId    String
+  email     String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([email])
 }
 
 // ---------- Synced records ----------
