@@ -134,10 +134,10 @@ export default function SettingsPage() {
             <div className="rowx">
               <div>
                 <b>Guest mode</b>
-                <p>Your data is only in this browser. Sign in with Google to back it up, use it on other devices and get Gmail reminders.</p>
+                <p>Your data is only in this browser. Sign in with email to back it up, use it on other devices and get Gmail reminders.</p>
               </div>
-              <button type="button" className="btn pri" onClick={signIn} disabled={!authAvailable} title={authAvailable ? undefined : "Sign-in isn’t set up on this server yet"}>
-                Sign in with Google
+              <button type="button" className="btn pri" onClick={signIn} disabled={!authAvailable} title={authAvailable ? undefined : "Email sign-in isn’t set up on this server yet"}>
+                Sign in or create account
               </button>
             </div>
           )}
@@ -239,8 +239,8 @@ export default function SettingsPage() {
             <>
               <div className="rowx">
                 <div>
-                  <b>Google sign-in</b>
-                  <p>Name, email and profile picture · since {formatDay(new Date(account.googleSince))}</p>
+                  <b>Email account</b>
+                  <p>Verified email · since {formatDay(new Date(account.memberSince))}</p>
                 </div>
                 <button type="button" className="btn sm" onClick={signOut}>
                   Sign out
@@ -255,7 +255,7 @@ export default function SettingsPage() {
               </div>
             </>
           ) : (
-            <p className="hint">Nothing connected. Sign in with Google to back up your data and get reminder emails.</p>
+            <p className="hint">Nothing connected. Sign in with email to back up your data and get reminder emails.</p>
           )}
           <div className="rowx">
             <div>

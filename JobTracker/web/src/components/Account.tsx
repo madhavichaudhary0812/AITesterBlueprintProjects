@@ -1,7 +1,7 @@
 "use client";
 
 import { signIn as authSignIn, signOut as authSignOut } from "next-auth/react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { db } from "@/lib/db";
 import { getMeta, installSyncHooks, setMeta, syncOnce } from "@/lib/sync";
 import { Modal } from "./Modal";
@@ -14,13 +14,13 @@ export interface AccountInfo {
   image: string | null;
   emailReminders: boolean;
   emailAvailable: boolean;
-  googleSince: string;
+  memberSince: string;
 }
 
 type SyncState = "idle" | "syncing" | "synced" | "error";
 
 interface AccountCtx {
-  /** Sign-in is configured on this server (Google client, database, secret). */
+  /** Passwordless email sign-in is configured on this server. */
   authAvailable: boolean;
   account: AccountInfo | null;
   loading: boolean;
@@ -41,7 +41,7 @@ export function useAccount(): AccountCtx {
 
 let hooksInstalled = false;
 
-/** Optional Google sign-in and cloud sync. Guests never call the server. */
+/** Optional passwordless email sign-in and cloud sync. Guests never call the server. */
 export function AccountProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [authAvailable, setAuthAvailable] = useState(false);
@@ -50,6 +50,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [sync, setSync] = useState<SyncState>("idle");
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [merge, setMerge] = useState<{ count: number } | null>(null);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [signInEmail, setSignInEmail] = useState("");
+  const [signInError, setSignInError] = useState<string | null>(null);
+  const [signInLinkSent, setSignInLinkSent] = useState(false);
+  const [sendingSignInLink, setSendingSignInLink] = useState(false);
   const busy = useRef(false);
 
   const refresh = useCallback(async () => {
@@ -145,16 +150,80 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     toast("Signed out. Your data stays in this browser.");
   }, [toast]);
 
+  const signIn = useCallback(() => {
+    setSignInEmail("");
+    setSignInError(null);
+    setSignInLinkSent(false);
+    setSignInOpen(true);
+  }, []);
+
+  const sendSignInLink = useCallback(async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSendingSignInLink(true);
+    setSignInError(null);
+    try {
+      const result = await authSignIn("nodemailer", {
+        email: signInEmail.trim(),
+        redirect: false,
+        redirectTo: "/",
+      });
+      if (!result?.ok || !result.url) {
+        setSignInError("We couldn’t send the sign-in link. Please try again later.");
+        return;
+      }
+      setSignInLinkSent(true);
+    } catch {
+      setSignInError("We couldn’t send the sign-in link. Please try again later.");
+    } finally {
+      setSendingSignInLink(false);
+    }
+  }, [signInEmail]);
+
   const value = useMemo<AccountCtx>(
-    () => ({ authAvailable, account, loading, sync, lastSyncAt, signIn: () => void authSignIn("google"), signOut, refresh, syncNow }),
-    [authAvailable, account, loading, sync, lastSyncAt, signOut, refresh, syncNow],
+    () => ({ authAvailable, account, loading, sync, lastSyncAt, signIn, signOut, refresh, syncNow }),
+    [authAvailable, account, loading, sync, lastSyncAt, signIn, signOut, refresh, syncNow],
   );
 
   return (
     <Ctx.Provider value={value}>
       {children}
+      <Modal open={signInOpen} onClose={() => setSignInOpen(false)} label="Sign in or create an account">
+        {signInLinkSent ? (
+          <>
+            <h2>Check your email</h2>
+            <p>If that address can receive email, a sign-in link is on its way. Open the link within 15 minutes. Your first sign-in creates your private tracker account.</p>
+            <div style={{ display: "flex", justifyContent: "end", marginTop: 12 }}>
+              <button type="button" className="btn pri" onClick={() => setSignInOpen(false)}>Done</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h2>Sign in or create an account</h2>
+            <p>Enter your email and we’ll send a one-time sign-in link. No password is needed.</p>
+            <form onSubmit={sendSignInLink}>
+              <label>
+                Email address
+                <input
+                  type="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  value={signInEmail}
+                  onChange={(event) => setSignInEmail(event.target.value)}
+                />
+              </label>
+              {signInError && <p role="alert" className="hint">{signInError}</p>}
+              <div style={{ display: "flex", justifyContent: "end", marginTop: 12 }}>
+                <button type="submit" className="btn pri" disabled={sendingSignInLink}>
+                  {sendingSignInLink ? "Sending…" : "Email me a sign-in link"}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+      </Modal>
       <Modal open={merge !== null} onClose={() => setMerge(null)} label="Add your data to your account">
-        <h2>Sign in with Google</h2>
+        <h2>Continue with your account</h2>
         <p>Found {merge?.count} applications in this browser. Add them to your account? Records already in your account are matched, so nothing is duplicated.</p>
         <div style={{ display: "flex", gap: 8, justifyContent: "end", flexWrap: "wrap", marginTop: 12 }}>
           <button

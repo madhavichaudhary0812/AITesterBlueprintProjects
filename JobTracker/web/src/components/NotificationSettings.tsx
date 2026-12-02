@@ -45,7 +45,7 @@ export function NotificationSettings() {
       <div className="rowx">
         <div>
           <b>Email to Gmail</b>
-          <p>{!account ? "Sign in with Google to get reminder emails" : account.emailAvailable ? `${account.email} · daily summary at ${prefs.digestTime}` : "Email sending isn’t set up on this server yet"}</p>
+          <p>{!account ? "Sign in with email to get reminder emails" : account.emailAvailable ? `${account.email} · daily summary at ${prefs.digestTime}` : "Email sending isn’t set up on this server yet"}</p>
         </div>
         <input type="checkbox" className="sw" checked={emailOn} disabled={!account?.emailAvailable} aria-label="Email to Gmail" onChange={(e) => toggleEmail(e.target.checked)} />
       </div>

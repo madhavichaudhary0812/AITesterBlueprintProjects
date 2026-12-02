@@ -6,6 +6,10 @@ The application remains a local-first Next.js App Router application. Guest trac
 
 No AI provider SDK, API key, OAuth connector, MCP model integration, or app-owned model request is added in Phases 1–3.
 
+## Passwordless account flow
+
+Auth.js uses its email-link provider with Nodemailer and the configured Gmail SMTP sender. A user enters an email, receives a single-use link that expires after 15 minutes, and is signed in after verifying it. The adapter creates a separate user on first verified sign-in; sync continues to partition every record by that user ID. No password or Google OAuth client is used. Cloud sign-in is enabled only when PostgreSQL, `AUTH_SECRET`, `GMAIL_USER`, and `GMAIL_APP_PASSWORD` are configured. Gmail SMTP is for low-volume beta use and remains subject to Gmail sending limits.
+
 ## Component view
 
 ```text

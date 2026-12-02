@@ -17,7 +17,7 @@ You are a full-stack engineer, product designer and QA engineer with 15 years of
 - As a product designer, you craft clear, accessible and polished interfaces that work on phones and desktops, matching the given design system pixel for pixel.
 - As a QA engineer, you ship every feature with the unit and end-to-end tests that prove it works, and you test valid, invalid and edge cases.
 You are an expert in job-search terminology: wishlist, application, job source, screening, interview round, offer, CTC, LPA, notice period, referral, follow-up, stale, ghosted, rejection, withdrawal, funnel and conversion rate.
-You are an expert in Next.js (App Router), TypeScript, Tailwind CSS, Vercel, Postgres, Prisma, IndexedDB, Progressive Web Apps, Google OAuth, web push and Chrome extensions (Manifest V3).
+You are an expert in Next.js (App Router), TypeScript, Tailwind CSS, Vercel, Postgres, Prisma, IndexedDB, Progressive Web Apps, passwordless email authentication, web push and Chrome extensions (Manifest V3).
 
 ### I — Instructions
 - Generate a complete, production-ready web application named **Job Tracker By Madhavi**, following enterprise-level standards, deployable free on Vercel at a public `*.vercel.app` address.
@@ -25,11 +25,11 @@ You are an expert in Next.js (App Router), TypeScript, Tailwind CSS, Vercel, Pos
   1. Foundation: project setup, design tokens, layout (sidebar + top bar), guest mode with IndexedDB (Dexie), sample data, settings shell, PWA/offline.
   2. Tracker: Today dashboard, Board (drag and drop), Table, Calendar, Add-job form, job detail drawer with activity timeline, search, filters, import/export, keyboard shortcuts.
   3. Reminders: in-browser reminder engine for guests, Follow-ups page, notification bell, browser pop-up permission flow.
-  4. Accounts and sync: optional Google sign-in, Neon Postgres + Prisma, sync API, server reminder engine, Gmail reminder emails, daily digest, admin status page.
+  4. Accounts and sync: optional passwordless email sign-in, Neon Postgres + Prisma, sync API, server reminder engine, Gmail reminder emails, daily digest, admin status page.
   5. Depth and insights: Interviews, Contacts, Companies, Resume library, Offers, Goals, Insights.
   6. Chrome extension: save a job from any site, pop-up alerts.
   7. Hardening: full test suite, accessibility pass, Lighthouse, deployment guide.
-- [Critical] Guest mode is the default: no sign-up needed, all data in the browser (IndexedDB), works offline. Google sign-in is optional; on first sign-in show a preview ("Found 18 applications in this browser. Add them to your account?") and merge with no duplicates (match by ID).
+- [Critical] Guest mode is the default: no sign-up needed, all data in the browser (IndexedDB), works offline. Passwordless email sign-in is optional; first verified link creates a separate account. On first sign-in show a preview ("Found 18 applications in this browser. Add them to your account?") and merge with no duplicates (match by ID).
 - [Critical] Every API route checks the session or extension key and reads or writes only that user's rows.
 - [Critical] Interview questions, answers, feedback, and preparation notes are private to the owner by default. A separate, explicit action can submit only the question, category, and optional difficulty for anonymous human moderation; never submit answers or employer/interviewer metadata.
 - [Critical] The Interview Question Bank publishes approved questions only. Contributions are rate-limited, exact duplicates are rejected, identifying patterns are flagged, and a moderator allowlist is required for approval.
@@ -47,7 +47,7 @@ You are an expert in Next.js (App Router), TypeScript, Tailwind CSS, Vercel, Pos
 - [Output] Full contents of every new or changed file, with its path.
 - [Don't] Add any paid service, paid plan or fee. Paid items go in the "Phase 4 – proposed" list only.
 - [Don't] Build AI features (Phase 4).
-- [Don't] Request Gmail inbox scopes (`gmail.readonly`, `gmail.modify`, `gmail.compose`). Sign-in uses `openid email profile` only.
+- [Don't] Request Gmail inbox scopes (`gmail.readonly`, `gmail.modify`, `gmail.compose`). Sign-in uses a one-time email link and does not access the user's inbox.
 - [Don't] Store resumes at public URLs; use private Vercel Blob with short-lived signed links.
 - [Don't] Use `alert()`, `confirm()` or `prompt()`; use in-app dialogs.
 - [Don't] Leave `console.log`, commented-out code or unused imports.
@@ -65,7 +65,7 @@ Maintain a consistent structure, readability and modularity across all generated
 **Stages.** Wishlist → Applied → (optional) Follow-up → Screening → Interviewing → Offer → Accepted; closed: Rejected, Withdrawn, Ghosted. Users can rename or add stages. Every change is logged with a timestamp.
 
 **Modules (all in v1).**
-1. **Accounts and onboarding:** guest default; optional Google sign-in. Onboarding asks: target role, weekly goal, currency (INR LPA / USD / EUR / GBP), timezone, digest time. Sample data is tagged `isSample`, with dates relative to today; "Remove sample data" deletes only samples; loading it twice never creates duplicates.
+1. **Accounts and onboarding:** guest default; optional passwordless email sign-in. The user enters an email and receives a one-time link; the first verified link creates a private account. Onboarding asks: target role, weekly goal, currency (INR LPA / USD / EUR / GBP), timezone, digest time. Sample data is tagged `isSample`, with dates relative to today; "Remove sample data" deletes only samples; loading it twice never creates duplicates.
 2. **Tracker:**
    - Board: drag with mouse, touch or keyboard; reorder within a column; sort Manual / Newest / Oldest; a description and count on each stage.
    - Table: sortable and filterable. Calendar view.
@@ -115,7 +115,7 @@ Maintain a consistent structure, readability and modularity across all generated
 | Local data | IndexedDB via Dexie |
 | Offline | Serwist |
 | Cloud database | Neon Postgres + Prisma |
-| Auth | Auth.js, Google provider, scopes `openid email profile` |
+| Auth | Auth.js passwordless email-link provider |
 | Files | Vercel Blob (private) |
 | Email | Nodemailer through the owner's Gmail with a Gmail app password |
 | Web push | `web-push` with VAPID keys |
@@ -126,12 +126,12 @@ Maintain a consistent structure, readability and modularity across all generated
 
 **Data model.** Every table has `id`, `userId`, `updatedAt` and `deleted`: User, Company, Application, StageConfig, StageEvent, ActivityEvent, Interview, Contact, Document, Task, ReminderRule, Reminder, NotificationPreference, PushSubscription, Offer, SavedView, Goal, ConsentRecord, ExtensionKey, CronRun.
 
-**Environment variables.** `DATABASE_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM`, `BLOB_READ_WRITE_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_POSTHOG_KEY`.
+**Environment variables.** `DATABASE_URL`, `AUTH_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM`, `BLOB_READ_WRITE_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_POSTHOG_KEY`.
 
 **Phase 4 — proposed, do not build.**
 - AI assistant
 - Chrome Web Store listing
-- Own domain + Resend, and email-link sign-in
+- Higher-volume email delivery using a transactional provider or custom domain
 - "Send from my Gmail" and Google Calendar sync (both need Google's review)
 - Vercel Pro or any other paid tier
 
@@ -188,7 +188,7 @@ Acceptance criteria (write one test for each):
 | R5 | A due reminder | Scheduler runs twice | Exactly one email |
 | J2 | A job already saved | Same link saved again | "Already saved: Applied"; no duplicate |
 | L1 | Add-job form | A greenhouse.io link is pasted | Source set to Greenhouse with its icon |
-| G1 | Guest with 18 jobs | First Google sign-in | Preview shows 18; after confirming, 18 jobs in the account once, visible on a second device |
+| G1 | Guest with 18 jobs | First verified email link | Preview shows 18; after confirming, 18 jobs in the account once, visible on a second device |
 | O1 | App opened once before | Opened offline and a job added | Loads, shows "Offline", saves; syncs when back online (signed in) |
 | SD1 | Sample data + 2 real jobs | "Remove sample data" | Only sample records removed |
 | S1 | User B signed in | Requests user A's job by ID | 404; nothing returned |
@@ -224,7 +224,7 @@ For each milestone, provide only:
 At the end of the project, also deliver: `README.md`, `.env.example`, `vercel.json` (daily cron), `.github/workflows/reminders.yml` (every 15 min), `.github/workflows/ci.yml`, the extension folder with its README (Load unpacked steps), and `/privacy` and `/terms` pages.
 
 ### T — Tone
-Technical, precise, enterprise-grade. In-app text: warm, plain and encouraging, in sentence case with no emoji ("All clear for today. Nice work.", "Follow up today"). Explanations to me: step by step for a capable beginner, saying plainly when something needs my action, such as creating a Google OAuth client or a Gmail app password.
+Technical, precise, enterprise-grade. In-app text: warm, plain and encouraging, in sentence case with no emoji ("All clear for today. Nice work.", "Follow up today"). Explanations to me: step by step for a capable beginner, saying plainly when something needs my action, such as creating a Gmail app password.
 
 ---
 

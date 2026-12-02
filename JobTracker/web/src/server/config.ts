@@ -4,7 +4,7 @@ export const features = {
     return Boolean(process.env.DATABASE_URL);
   },
   get auth() {
-    return Boolean(process.env.DATABASE_URL && process.env.AUTH_SECRET && process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+    return Boolean(process.env.DATABASE_URL && process.env.AUTH_SECRET && process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
   },
   get email() {
     return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);

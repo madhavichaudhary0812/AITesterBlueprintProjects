@@ -2,7 +2,7 @@
 
 Dec 1, 2026 · @Madhavi Chaudhary
 
-Job Tracker By Madhavi is a public web app on Vercel, plus a Chrome extension, that tracks every application end to end. Anyone can start without an account; signing in with Google adds cloud sync and Gmail reminders. It reminds you by Gmail and browser pop-up. v1 ships all three phases with no AI cost; AI features are a proposed Phase 4.
+Job Tracker By Madhavi is a public web app on Vercel, plus a Chrome extension, that tracks every application end to end. Anyone can start without an account; optional passwordless email sign-in adds private cloud sync and Gmail reminders. v1 ships all three phases with no AI cost; AI features are a proposed Phase 4.
 
 ## Problem, users and success
 
@@ -35,12 +35,12 @@ Job Tracker By Madhavi is a public web app on Vercel, plus a Chrome extension, t
 | v1 scope | Phase 1 (tracker) + Phase 2 (insights) + Phase 3 (interviews, contacts, offers, Today view) |
 | AI | Not in v1, because there are no AI credits to spend. Proposed as Phase 4 (module 11) |
 | Name | Job Tracker By Madhavi |
-| Domain | None for now: the app runs on the free vercel.app address. Until a domain is added, reminder emails go out from your Gmail account using a Gmail app password (personal Gmail has a daily sending limit), and sign-in is Google only |
+| Domain | None for now: the app runs on the free vercel.app address. Reminder and sign-in emails use the owner's Gmail app password for low-volume testing (personal Gmail has sending limits) |
 | Scale | Free, non-commercial, under 500 users in the first 3 months; free plans of Vercel, Neon and Resend/Gmail |
 | Cost rule | Phases 1–3 (v1) use only free tools and free plans. Anything that needs a fee or a paid plan moves to proposed Phase 4 |
 | Legal pages | Privacy policy and terms issued by Job Tracker By Madhavi; each user agrees in their own name at sign-up |
 | Admin alerts | No alert email. An admin status page shows the last reminder run, failed sends and recent errors |
-| Accounts | Guest first: no sign-up, data stays in the browser and works offline. Optional Google sign-in syncs to the cloud, works across devices and turns on Gmail reminders (decided 2 Dec) |
+| Accounts | Guest first: no sign-up, data stays in the browser and works offline. Optional passwordless email sign-in creates a private account on first verified link and enables cloud sync (decided 2 Dec) |
 | Stack vs a simple localhost tracker | Keep Next.js + Dexie (IndexedDB) + optional cloud, not Vite-only with no backend: the backend is what makes Gmail reminders, cross-device sync and alerts while the app is closed possible. Guests still get the same 100% local, no-login experience (decided 2 Dec) |
 | Resume/JD workflow | Implement source review, one consolidated fact-gathering round, and JD analysis without an in-app model call. User copies prompts to a provider they choose and pastes results back. No tailored rewrite or export until separately approved |
 | Interview questions | Personal questions, answers, difficulty, feedback, and preparation notes are private by default and stored with each user's interview round |
@@ -53,7 +53,7 @@ Sixteen modules. The table below gives each one a priority and a phase; pass/fai
 
 | # | Module | Phase | Priority | What "Must" covers |
 | --- | --- | --- | --- | --- |
-| 1 | Accounts and onboarding | 1 | Must | Google sign-in, onboarding, sample data |
+| 1 | Accounts and onboarding | 1 | Must | Passwordless email sign-in, onboarding, sample data |
 | 2 | Application tracker | 1 | Must | Board, table, fields, stage history, import/export; calendar view and saved views are Should |
 | 3 | Job capture | 1 | Must | Manual add; extension saves from any job site; tuned readers for LinkedIn and Naukri |
 | 4 | Reminders and notifications | 1 | Must | Email, in-app bell, extension pop-ups; web push Should |
@@ -72,20 +72,20 @@ Sixteen modules. The table below gives each one a priority and a phase; pass/fai
 
 If time runs short, v1 launches with every Must item; Should and Could items follow in later releases.
 
-**Proposed Phase 4: anything that costs money.** Not built in v1; each item has a free stand-in until then.
+**Proposed Phase 4: features needing new paid services or owner approval.** Not built in v1; each item has a free stand-in until then.
 
 | Item | Cost | Free stand-in in v1 |
 | --- | --- | --- |
 | Direct AI integrations (module 11) | Provider API access/usage may be paid and subscriptions do not necessarily include it | Manual prompt copy/paste with user-selected external tools; no application-owned AI usage |
 | Chrome Web Store listing | One-time developer fee | Free zip download from GitHub; installed with Chrome's "Load unpacked" (no auto-updates; Developer mode needed) |
 | Own domain + Resend sending | Domain yearly fee | Reminder emails sent from your Gmail with an app password |
-| Email-link sign-in | Needs the domain | Google sign-in only |
+| Higher-volume email delivery | Transactional provider usage or a custom domain may cost money | Passwordless sign-in and reminders use owner's Gmail SMTP for low-volume testing |
 | Vercel Pro, paid monitoring, paid tiers of Neon / Blob / PostHog | Monthly plans | Free plans; admin status page instead of alert emails |
 
 ### 1. Accounts and onboarding
 
 - **Guest mode (default):** start instantly with no account. Data is stored in this browser (IndexedDB) and works offline. A small banner says "Your data is only in this browser. Sign in to back it up and get email reminders."
-- **Sign in with Google (optional):** syncs data to the cloud, works on every device, and turns on Gmail reminders and pop-ups while the app is closed. On first sign-in the guest data is shown in a preview and merged into the account
+- **Passwordless email sign-in (optional):** the user enters an email and receives a one-time link. The first verified link creates their private account; sync works across devices. No password, Google OAuth client, or inbox access is needed. On first sign-in the guest data is shown in a preview and merged into the account
 - Guests get the in-app bell and browser pop-ups while the app is open; the extension saves jobs into the browser copy. Gmail emails and alerts while the app is closed need sign-in, because those reminders run on the server
 - Guests who haven't backed up or signed in for 30 days get a reminder to do one or the other
 - Onboarding asks: target role, weekly application goal, currency (INR in LPA, USD, EUR, GBP), timezone, daily digest time; then "Load sample data" or "Add first job"
@@ -242,7 +242,7 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 ### 12. Settings and privacy
 
 - Notification preferences, reminder rules, quiet hours (default 10 pm–8 am: no emails or pop-ups), currency, timezone, light and dark mode
-- Export all my data; delete my account and all data, including uploaded files, and revoke Google access
+- Export all my data; delete my account and all associated data
 
 * Theme: light, dark or follow the system, remembered
 * Backup: JSON export and import with a version number, a preview, and a choice to merge or replace (confirmed); CSV export
@@ -255,8 +255,8 @@ The app asks for the smallest permission it needs, only when a feature needs it,
 
 | Access | When it's asked | What the user sees | Google review needed |
 | --- | --- | --- | --- |
-| Google sign-in (name, email, photo) | Only when the user chooses to sign in (guests skip it) | "Job Tracker By Madhavi wants to see your name and email." Never inbox access | No |
-| Reminder emails to Gmail | Setup step: "Email me reminders" toggle | Emails come from the app's own address via Resend; one-click unsubscribe in every email | No: no Gmail permission used |
+| Email sign-in | Only when the user chooses to sign in (guests skip it) | The user enters an email and receives a single-use link; the app never reads their inbox | No Google OAuth permission |
+| Reminder emails | Setup step: "Email me reminders" toggle | Emails are sent through the configured Gmail SMTP account; one-click unsubscribe in every email | No Gmail inbox permission |
 | Web pop-up notifications | After setup, on a "Turn on alerts" card; browser prompt only after the click | "Not now" waits 7 days before asking again; if blocked, steps to unblock per browser; iPhone shows an "Add to Home Screen" guide first | No |
 | Chrome extension | At install: notifications, alarms, storage, current tab | Job sites (LinkedIn, Naukri, Indeed…) asked one at a time on first save; extension linked by approving it in the web app | No |
 | Send from my Gmail (gmail.send) | Optional, first time the user sends a follow-up from the app | Google consent screen: send only, no reading | Yes, sensitive scope: ships after approval |
@@ -298,8 +298,8 @@ Each row is a pass/fail test. Date-based reminders (follow-ups, deadlines) fire 
 | S1 | User B is signed in | B requests user A's application by ID | 404; nothing of A's is returned |
 | P1 | Browser notifications blocked | A reminder falls due | Email and bell still work; Settings shows "Blocked" with unblock steps |
 | P2 | The "Turn on alerts" card | The user clicks Not now | The card doesn't return for 7 days |
-| D1 | A user with jobs and uploaded files | The user deletes their account | All rows and files are removed and Google access is revoked; signing in again starts a fresh account |
-| G1 | A guest with 18 applications | They sign in with Google for the first time | A preview shows 18; after confirming, all 18 are in the account once, and appear on a second device |
+| D1 | A user with jobs and uploaded files | The user deletes their account | All rows and files are removed; signing in again starts a fresh account |
+| G1 | A guest with 18 applications | They verify their email for the first time | A preview shows 18; after confirming, all 18 are in the account once, and appear on a second device |
 | O1 | The app was opened once before | It is opened with no internet and a job is added | It loads, shows "Offline", saves the job; a signed-in user's job syncs when back online |
 | SD1 | Sample data loaded plus 2 real jobs | "Remove sample data" is clicked | Only sample records are removed; the 2 real jobs remain. Loading sample data twice never duplicates |
 | L1 | The Add job form | A naukri.com, greenhouse.io or lever.co link is pasted | Source fills as Naukri, Greenhouse or Lever with its icon |
@@ -341,9 +341,9 @@ The free Vercel plan runs scheduled jobs only once a day ([Vercel docs](https://
 | Framework | Next.js (App Router, TypeScript) | One codebase for pages and API; deploys natively on Vercel |
 | UI | Tailwind CSS + shadcn/ui, dnd-kit for drag and drop, Recharts for charts | Fast to build, accessible, light and dark mode |
 | Database | Neon Postgres + Prisma | Free tier, one-click on Vercel Marketplace |
-| Auth | Auth.js (Google sign-in + email magic link) | Google sign-in matches Gmail users |
+| Auth | Auth.js passwordless email link | First verified email sign-in creates a distinct user account |
 | Files | Vercel Blob | Resume and cover letter uploads |
-| Email | Resend | v1 sends from your Gmail with an app password (free); Resend with an own domain in Phase 4 |
+| Email | Nodemailer + Gmail SMTP | Low-volume sign-in and reminders from the owner's Gmail app password; a transactional sender can be evaluated if usage grows |
 | Resume/JD processing | Browser-only file extraction + prompt builder | No server upload, API key, or in-app model call; user chooses whether to copy prompts to an external tool |
 | Shared Question Bank | Prisma/Postgres, approved-only public reads | User submissions require sign-in, explicit consent, deterministic duplicate checks, rate limits, and human moderation |
 | AI integration | None in Phases 1–3 | Direct OAuth/API/MCP integrations are deferred for owner approval; no assumption of subscription API entitlements |
@@ -444,7 +444,7 @@ Badges show the next reminder on each card: red for deadlines, orange for follow
 
 | Page | Contents |
 | --- | --- |
-| Sign-in | Google sign-in, links to privacy policy and terms |
+| Sign-in | Email input, one-time sign-in link confirmation, links to privacy policy and terms |
 | Onboarding | 4 steps: target role, weekly goal, currency and date format, timezone and reminder time; then "Load sample data" or "Add first job" |
 | Today (home) | Alerts card, stats, due today, upcoming interviews, weekly goal |
 | Board / Table / Calendar | One data set, three views; filters and saved views |
@@ -503,10 +503,10 @@ Every pull request runs lint, type checking, unit tests, API/security checks, an
 
 ## Launch and compliance checklist
 
-- [ ] Gmail app password set up for reminder emails (own domain and Resend in Phase 4)
-- [ ] Privacy policy and terms pages live, issued by Job Tracker By Madhavi (Google's sign-in consent screen and the Chrome Web Store both require a privacy policy link)
+- [ ] Gmail app password set up for low-volume sign-in and reminder emails
+- [ ] Privacy policy and terms pages live, issued by Job Tracker By Madhavi (the Chrome Web Store requires a privacy policy link)
 - [ ] Sign-up consent notice that meets India's DPDP Act 2023 (purpose stated, easy withdrawal and deletion), and GDPR for EU users
-- [ ] Google Cloud project with the sign-in consent screen set up: app name, logo, privacy link, basic scopes only (no review at launch)
+- [ ] `AUTH_SECRET` and a reachable hosted PostgreSQL database configured for cloud accounts
 - [ ] Extension zip published free on GitHub releases, with install steps (Load unpacked); Web Store listing in Phase 4
 - [ ] Free-plan limits checked against expected users: Vercel Hobby (personal, non-commercial use), Neon, Gmail daily sending limit, Vercel Blob, PostHog, Sentry; upgrade point written down
 - [ ] Admin status page live: reminder heartbeat, failed sends, recent errors
@@ -527,7 +527,7 @@ The existing v1 milestones remain the delivery structure. This change completes 
 1. Push the code to a GitHub repository
 2. Import the repo into Vercel as a new project
 3. Add a Postgres database (Neon via Vercel Marketplace) and Vercel Blob storage
-4. Set only the environment variables needed for the enabled features: `DATABASE_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `QUESTION_BANK_MODERATOR_EMAILS`, applicable email/storage/notification variables, and `CRON_SECRET`. Do not configure a model-provider key; no AI integration is implemented.
+4. Set only the environment variables needed for the enabled features: `DATABASE_URL`, `AUTH_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `QUESTION_BANK_MODERATOR_EMAILS`, applicable storage/notification variables, and `CRON_SECRET`. Do not configure a model-provider key; no AI integration is implemented.
 5. The JobTracker CI workflow runs automated validation. Configure any production reminder schedule separately with its own secret after deployment; do not mix it with CI.
 6. Publish the Chrome extension as a free zip on GitHub releases, installed with Load unpacked
 
@@ -541,8 +541,8 @@ All answered on 2 Dec (see Decisions): success targets kept as proposed; any job
 
 | Reference | Strengths to keep |
 | --- | --- |
-| Google Sheets tracker | Coloured status dropdowns; "days left to apply" countdown that turns red at 3 days or fewer; a Reason column; a dashboard with total applied and a status bar chart |
 | Notion tracker | A Next Action column (Prepare interview, Follow up, Send email); salary, contact and reference links; summary row (count, date range, max salary) |
+| Google Sheets tracker | Coloured status dropdowns; "days left to apply" countdown that turns red at 3 days or fewer; a Reason column; a dashboard with total applied and a status bar chart |
 
 ## Appendix B: Gaps in the references
 

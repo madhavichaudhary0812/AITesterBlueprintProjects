@@ -9,6 +9,7 @@
 - Private-by-default personal question search and an opt-in anonymous shared question bank with human moderation.
 - Automated checks for existing behavior and the new UI, API boundaries, privacy rules, and security-sensitive cases.
 - Documentation of future user-owned AI options. Direct AI integration is not approved or part of this implementation.
+- Simple passwordless email sign-in that creates a private tracker account after email verification.
 
 ### Out of scope
 
@@ -55,6 +56,12 @@ As a maintainer, I want automated checks on pushes and pull requests so that exi
 
 **Acceptance:** Given a relevant change, when GitHub Actions runs, then lint, type checks, unit tests, and Playwright E2E tests run and the Playwright report is retained as a workflow artifact.
 
+### P1 — Sign in without a password
+
+As a job seeker, I want to enter my email and receive a one-time sign-in link so that I can create or access my own private tracker without creating a password or configuring a Google account.
+
+**Acceptance:** Given a valid email address, when I request and open an unexpired sign-in link, then I am signed into my existing account or a new user-scoped account is created, and my tracker data is separate from other users.
+
 ## Functional Requirements
 
 - **REQ-001 — Resume input:** Given a user on Resume & JD Studio, when they paste resume text or select a PDF, DOCX, TXT, or Markdown file no larger than 5 MB, then the Studio accepts the input; unsupported formats and oversized files produce a clear error.
@@ -71,6 +78,8 @@ As a maintainer, I want automated checks on pushes and pull requests so that exi
 - **REQ-012 — Safe public representation:** Given an approved contribution, when the public bank is read, then only the question, category, optional difficulty, ID, and submission date are returned.
 - **REQ-013 — Continuous validation:** Given a push or pull request affecting JobTracker, when CI runs, then lint, type-check, unit tests, and browser E2E tests execute and test reports are retained.
 - **REQ-014 — Phase 4 approval gate:** Given a proposal for direct user-owned AI access, when implementation is considered, then it remains deferred until the application owner approves a documented provider, billing, privacy, and credential-security approach.
+- **REQ-015 — Passwordless email account:** Given a user who enters an email address, when they open a valid one-time link sent to that address, then the app signs them in or creates their account on first use without asking for a password.
+- **REQ-016 — Private account data:** Given two signed-in users, when either user views or syncs tracker records, then only records scoped to that user's account are returned or changed.
 
 ## Non-Functional Requirements
 
@@ -78,6 +87,7 @@ As a maintainer, I want automated checks on pushes and pull requests so that exi
 - **Security:** Authentication is required for submissions and moderation; moderator authorization is server-side; contributions are bounded, rate-limited, escaped on display, and never auto-published.
 - **Usability:** The Studio clearly communicates the active phase, required input, errors, the optional nature of external AI, and the fact that URL content is unverified.
 - **Reliability:** A failure to configure the database disables cloud sharing safely; it must not expose pending data or make a contribution appear successful.
+- **Authentication:** Email sign-in links are single-use, expire within 15 minutes, and require server-side mail/database configuration; login does not grant inbox access.
 - **Cost:** Phases 1–3 introduce no app-owned model/API usage.
 - **Accessibility and responsiveness:** New pages support keyboard navigation, labelled controls, readable status/errors, and narrow/mobile viewports.
 

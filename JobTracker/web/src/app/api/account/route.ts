@@ -6,9 +6,9 @@ import { deleteAccount, revokeGoogleToken } from "@/server/services";
 /** GET /api/account — who is signed in, for the account card and Connected access. 401 when signed out. */
 export async function GET() {
   return withUser(async (db, userId) => {
-    const u = await db.user.findUnique({ where: { id: userId }, select: { email: true, name: true, image: true, emailReminders: true, createdAt: true, accounts: { select: { provider: true, createdAt: true } }, consents: true } });
+    const u = await db.user.findUnique({ where: { id: userId }, select: { email: true, name: true, image: true, emailReminders: true, createdAt: true, consents: true } });
     if (!u) return json({ error: "Sign in required" }, 401);
-    return json({ id: userId, email: u.email, name: u.name, image: u.image, emailReminders: u.emailReminders, emailAvailable: features.email, googleSince: u.accounts.find((a) => a.provider === "google")?.createdAt ?? u.createdAt, consents: u.consents });
+    return json({ id: userId, email: u.email, name: u.name, image: u.image, emailReminders: u.emailReminders, emailAvailable: features.email, memberSince: u.createdAt, consents: u.consents });
   });
 }
 

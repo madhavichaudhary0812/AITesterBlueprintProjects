@@ -1,25 +1,28 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
-import Google from "next-auth/providers/google";
+import Nodemailer from "next-auth/providers/nodemailer";
 import { prisma } from "@/server/db";
 import { features } from "@/server/config";
 
-/**
- * Optional Google sign-in (PRD module 1). Scopes: openid email profile only — never inbox access.
- * access_type=offline returns a refresh token so account deletion can revoke Google access (D1).
- */
+const emailProvider = () => {
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
+  if (!features.auth || !user || !pass) return [];
+  return [
+    Nodemailer({
+      server: { host: "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } },
+      from: process.env.EMAIL_FROM ?? `Job Tracker By Madhavi <${user}>`,
+      maxAge: 15 * 60,
+    }),
+  ];
+};
+
 export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   adapter: features.auth ? PrismaAdapter(prisma()) : undefined,
   session: { strategy: "database" },
   trustHost: true,
   secret: process.env.AUTH_SECRET,
-  providers: [
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-      authorization: { params: { scope: "openid email profile", access_type: "offline" } },
-    }),
-  ],
+  providers: emailProvider(),
   callbacks: {
     session({ session, user }) {
       if (session.user && user) session.user.id = user.id;

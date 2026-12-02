@@ -26,8 +26,8 @@ export function AccountBanner() {
       <span>
         <b>Guest mode</b> · your data is only in this browser. Sign in to back it up and get Gmail reminders.
       </span>
-      <button type="button" className="btn sm pri" onClick={signIn} disabled={!authAvailable} title={authAvailable ? undefined : "Sign-in isn’t set up on this server yet"}>
-        Sign in with Google
+      <button type="button" className="btn sm pri" onClick={signIn} disabled={!authAvailable} title={authAvailable ? undefined : "Email sign-in isn’t set up on this server yet"}>
+        Sign in or create account
       </button>
     </div>
   );

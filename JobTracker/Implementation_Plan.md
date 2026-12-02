@@ -3,6 +3,7 @@
 ## Scope and guardrails
 
 - Complete Phases 1–3 Resume & JD Studio and interview question workflows.
+- Use passwordless email links for account signup/sign-in; do not require passwords or Google OAuth.
 - No direct AI integration, provider keys, model calls, Phase 4 rewriting, or final resume export before explicit owner approval.
 - Preserve local-first tracker behavior, user-scoped sync, and current application flows.
 - Do not commit credentials or production test data.
@@ -15,12 +16,13 @@
 | P2 | Add private per-interview question create/edit/delete fields and categories | Existing Interview model/UI | Implemented; create/edit/private-bank browser flow verified |
 | P3 | Add separate shared contribution schema and migration with unique normalized hash and moderation/audit state | P2 data boundary | Implemented; schema validated; applying migration needs isolated DB |
 | P4 | Add opt-in contribution flow, public approved-only projection, rate limiting, PII flags, and allowlisted moderation | P3 | Implemented; deterministic handler tests pass; real DB/auth integration remains unverified |
-| P5 | Add unit and browser tests for prompt stages, local file limits, question privacy, opt-in payload, XSS display, API fail-closed paths | P1–P4 | Implemented; 62 unit and 30 E2E tests pass |
-| P6 | Add GitHub Actions for lint, type check, unit/E2E execution, and report artifacts | P5 | Implemented; local equivalent passes; remote Actions run not observed |
-| P7 | Update product requirements, architecture, UI design, plan, test strategy, and setup docs | P1–P6 | Complete |
+| P5 | Add unit and browser tests for prompt stages, local file limits, question privacy, opt-in payload, XSS display, API fail-closed paths | P1–P4 | 62 unit tests pass; 31/32 E2E pass in full runs. The existing keyboard-drag test is intermittent (passed three targeted repeats); all 32 cases have passed individually |
+| P6 | Add GitHub Actions for lint, type check, unit/E2E execution, and report artifacts | P5 | Implemented; latest remote workflow passed |
+| P7 | Update product requirements, architecture, UI design, plan, test strategy, and setup docs | P1–P6 | Complete; passwordless email setup and test strategy documented |
 | P8 | Run targeted lint/type/unit/E2E/build/migration checks; resolve regressions and report unsupported checks | P1–P7 | Local lint/type/unit/E2E/build/schema validation pass; DB migration and production dependency audit require follow-up |
-| P9 | Present and obtain approval on the future user-owned AI recommendation | P7 | Pending; no integration work before approval |
+| P9 | Present and obtain approval on the future user-owned AI recommendation | P7 | Complete; owner approved manual prompt workflow only |
 | P10 | After approval only, create a separate security/cost design for any provider integration | P9 approval | Deferred |
+| P11 | Replace Google OAuth login with passwordless email link signup/sign-in | Existing Auth.js adapter, verification-token model, Gmail SMTP sender | Implemented locally; automated checks pass; live mail/cloud sign-in awaits owner mail/database settings |
 
 ## Execution order and gates
 

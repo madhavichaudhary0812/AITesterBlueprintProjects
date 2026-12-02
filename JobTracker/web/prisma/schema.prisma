@@ -11,7 +11,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// ---------- Auth.js (Google sign-in) ----------
+// ---------- Auth.js (passwordless email sign-in) ----------
 
 model User {
   id             String    @id @default(cuid())
