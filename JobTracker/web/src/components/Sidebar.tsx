@@ -16,17 +16,16 @@ const NAV: NavItem[] = [
   { href: "/followups", label: "Follow-ups" },
   { href: "/calendar", label: "Calendar" },
   { href: "/insights", label: "Insights" },
-  { href: "/goals", label: "Goals" },
+  { href: "/goals", label: "My Goals" },
   { group: "Details" },
   { href: "/interviews", label: "Interviews" },
   { href: "/question-bank", label: "Question Bank" },
-  { href: "/companies", label: "Companies" },
   { href: "/contacts", label: "Contacts" },
   { href: "/resumes", label: "Resumes" },
   { href: "/offers", label: "Offers" },
   { group: "App" },
   { href: "/settings", label: "Settings" },
-  { href: "/extension", label: "Extension" },
+  { href: "/future-goals", label: "Future Goals" },
 ];
 
 export function Sidebar() {

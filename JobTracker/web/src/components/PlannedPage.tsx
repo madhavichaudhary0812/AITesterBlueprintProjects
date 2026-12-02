@@ -11,7 +11,7 @@ export function PlannedPage({ title, sub, milestone }: { title: string; sub: str
     <section className="view">
       <PageHeader title={title} sub={sub} />
       {apps && apps.length === 0 ? (
-        <EmptyState title="Start your job search here" text="Add a job, install the extension, or load sample data to look around. Everything stays in this browser until you sign in." />
+        <EmptyState title="Start your job search here" text="Add a job or load the QA-focused sample workspace to explore the tracker." />
       ) : (
         <p className="hint">This page is built in milestone {milestone}.</p>
       )}

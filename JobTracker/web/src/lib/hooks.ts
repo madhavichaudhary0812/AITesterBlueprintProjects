@@ -4,7 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useSyncExternalStore } from "react";
 import { db } from "./db";
 import { DEFAULT_PREFS, getPrefs } from "./prefs";
-import type { Application, Prefs } from "./types";
+import type { Application, Contact, Goal, Offer, Prefs } from "./types";
 
 /** All applications in this browser; `undefined` while IndexedDB is loading. */
 export function useApplications(): Application[] | undefined {
@@ -38,4 +38,16 @@ export function useInterviews() {
 
 export function useResumeLabels(): string[] {
   return useLiveQuery(async () => (await db.resumes.toArray()).map((r) => r.label), []) ?? [];
+}
+
+export function useContacts(): Contact[] | undefined {
+  return useLiveQuery(() => db.contacts.filter((contact) => !contact.deleted).toArray(), []);
+}
+
+export function useOffers(): Offer[] | undefined {
+  return useLiveQuery(() => db.offers.filter((offer) => !offer.deleted).toArray(), []);
+}
+
+export function useGoals(): Goal[] | undefined {
+  return useLiveQuery(() => db.goals.filter((goal) => !goal.deleted).toArray(), []);
 }

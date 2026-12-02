@@ -1,5 +1,5 @@
-import { PlannedPage } from "@/components/PlannedPage";
+import { redirect } from "next/navigation";
 
 export default function Page() {
-  return <PlannedPage title="Companies" sub="Research notes and every application at each company." milestone={5} />;
+  redirect("/future-goals");
 }

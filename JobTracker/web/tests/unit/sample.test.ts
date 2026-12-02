@@ -93,6 +93,15 @@ describe("sample dates are relative to today", () => {
       expect(events[0].fromStage).toBeNull();
     }
   });
+
+  it("provides senior QA roles, private practice questions, and measurable goals", () => {
+    const s = buildSampleData(TODAY);
+    expect(s.applications).toHaveLength(18);
+    expect(s.applications.every((app) => /QA|SDET|Quality|Test Automation/i.test(app.role))).toBe(true);
+    expect(s.interviews.flatMap((interview) => interview.questions ?? []).some((question) => /Playwright|automation strategy/i.test(question.question))).toBe(true);
+    expect(s.goals.every((goal) => typeof goal.progress === "number" && typeof goal.target === "number")).toBe(true);
+    expect(s.contacts.some((contact) => /QA|quality/i.test(contact.role))).toBe(true);
+  });
 });
 
 describe("clear all records", () => {

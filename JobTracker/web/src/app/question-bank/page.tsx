@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useApplications, useInterviews } from "@/lib/hooks";
 import { INTERVIEW_QUESTION_CATEGORIES, type Application, type InterviewQuestionCategory, type SharedInterviewQuestion } from "@/lib/types";
+import { LoadSampleWorkspaceButton } from "@/components/LoadSampleWorkspaceButton";
 
 type SharedResponse = { available?: boolean; questions?: SharedInterviewQuestion[]; error?: string };
 const EMPTY_APPLICATIONS: Application[] = [];
@@ -100,6 +101,7 @@ export default function QuestionBankPage() {
           <p className="sub">Your interview questions stay private unless you choose to share one anonymously.</p>
         </div>
         <div className="resume-actions">
+          {personalQuestions.length === 0 && <LoadSampleWorkspaceButton />}
           <Link className="btn sm" href="/interviews">Interview tracker</Link>
           <Link className="btn sm" href="/question-bank/moderation">Moderator inbox</Link>
         </div>
@@ -131,10 +133,11 @@ export default function QuestionBankPage() {
                 <div className="question-title">
                   <span className="chip bl">{itemCategory}</span>
                   {difficulty && <span className="chip">{difficulty}</span>}
+                  {interview.isSample && <span className="chip sample-chip">QA sample</span>}
                   <span className="hint">{application ? `${application.company} · ${application.role}` : "Application unavailable"} · {interview.round}</span>
                 </div>
                 <strong>{text}</strong>
-                {answer && <p><b>Your answer:</b> {answer}</p>}
+                {answer && <p><b>{interview.isSample ? "Sample answer:" : "Your answer:"}</b> {answer}</p>}
                 {feedback && <p><b>Feedback:</b> {feedback}</p>}
                 {prepNotes && <p><b>Prep notes:</b> {prepNotes}</p>}
                 <button className="btn sm" type="button" onClick={() => prepareShare({ question: text, category: itemCategory, difficulty })}>Share this question anonymously…</button>

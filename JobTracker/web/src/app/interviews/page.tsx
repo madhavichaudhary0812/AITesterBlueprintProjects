@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { nowIso } from "@/lib/dates";
 import { INTERVIEW_QUESTION_CATEGORIES, type Application, type Interview, type InterviewQuestion, type InterviewQuestionCategory, type InterviewQuestionDifficulty } from "@/lib/types";
 import { useToast } from "@/components/Toast";
+import { LoadSampleWorkspaceButton } from "@/components/LoadSampleWorkspaceButton";
 
 const DIFFICULTIES: InterviewQuestionDifficulty[] = ["Easy", "Medium", "Hard"];
 const EMPTY_APPLICATIONS: Application[] = [];
@@ -66,7 +67,10 @@ export default function InterviewsPage() {
           <h1>Interviews</h1>
           <p className="sub">Track each round, the questions asked, your answers, feedback, and preparation notes.</p>
         </div>
-        <Link className="btn sm" href="/question-bank">Open Question Bank</Link>
+        <div className="resume-actions">
+          {interviews.length === 0 && <LoadSampleWorkspaceButton />}
+          <Link className="btn sm" href="/question-bank">Open Question Bank</Link>
+        </div>
       </header>
 
       <section className="card interview-add">
@@ -200,6 +204,7 @@ function InterviewRoundCard({ interview, application }: { interview: Interview; 
     <article className="card interview-round">
       <header className="interview-round-head">
         <div>
+          {interview.isSample && <span className="chip sample-chip">QA sample</span>}
           <span className="chip bl">{interview.round}</span>
           <h3>{application?.company ?? "Application"} · {application?.role ?? "Unavailable"}</h3>
           <p className="hint">{Number.isNaN(when.getTime()) ? "Date unavailable" : when.toLocaleString()} · {interview.mode}{interview.interviewer ? ` · ${interview.interviewer}` : ""}</p>
@@ -216,7 +221,7 @@ function InterviewRoundCard({ interview, application }: { interview: Interview; 
                 {item.difficulty && <span className="chip">{item.difficulty}</span>}
               </div>
               <strong>{item.question}</strong>
-              {item.answer && <p><b>Your answer:</b> {item.answer}</p>}
+              {item.answer && <p><b>{interview.isSample ? "Sample answer:" : "Your answer:"}</b> {item.answer}</p>}
               {item.feedback && <p><b>Feedback:</b> {item.feedback}</p>}
               {item.prepNotes && <p><b>Preparation notes:</b> {item.prepNotes}</p>}
               <div className="inlineform">

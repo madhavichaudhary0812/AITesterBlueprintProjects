@@ -160,6 +160,9 @@ export interface Goal extends SyncFields {
   title: string;
   done: boolean;
   automatic: boolean;
+  progress?: number;
+  target?: number;
+  unit?: string;
 }
 
 export type ReminderType =
