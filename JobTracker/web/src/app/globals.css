@@ -314,6 +314,10 @@ h3 { font-size: 18px; }
 
 @layer components {
   .question-bank { display: grid; gap: 18px; }
+  .question-tabs { display: flex; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .question-tab[aria-selected="true"] { border-color: var(--blu); color: var(--blu); }
+  .question-tab:focus-visible { outline: 2px solid var(--blu); outline-offset: 2px; }
+  .question-tab-panel { display: grid; gap: 18px; }
   .question-bank-section { display: grid; gap: 14px; }
   .question-list { list-style: none; padding: 0; margin: 0; }
   .question-item { display: grid; gap: 9px; padding: 14px 0; border-top: 1px solid var(--line); }

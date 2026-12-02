@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeQuestion, validateContribution } from "@/server/questionBank";
+import { INTERVIEW_QUESTION_SAMPLES } from "@/lib/questionSamples";
 
 const valid = {
   question: "How would you test a resilient payment retry flow?",
@@ -31,5 +32,12 @@ describe("question bank contribution validation", () => {
 
   it("normalizes Unicode compatibility forms and whitespace consistently", () => {
     expect(normalizeQuestion(" ＡPI   test? ")).toBe(normalizeQuestion("API test"));
+  });
+
+  it("provides sample interview questions by category and keeps programs separate", () => {
+    const categories = new Set(INTERVIEW_QUESTION_SAMPLES.map((item) => item.category));
+    expect(categories).toEqual(new Set(["Technical", "Java", "HR", "Programming/Coding"]));
+    expect(INTERVIEW_QUESTION_SAMPLES.every((item) => item.question.trim().length > 0)).toBe(true);
+    expect(validateContribution({ ...valid, category: "Java" })).toMatchObject({ ok: true, category: "Java" });
   });
 });

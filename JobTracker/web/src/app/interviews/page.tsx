@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useApplications, useInterviews } from "@/lib/hooks";
 import { db } from "@/lib/db";
 import { nowIso } from "@/lib/dates";
-import { INTERVIEW_QUESTION_CATEGORIES, type Application, type Interview, type InterviewQuestion, type InterviewQuestionCategory, type InterviewQuestionDifficulty } from "@/lib/types";
+import { INTERVIEW_QUESTION_CATEGORIES, INTERVIEW_ROUND_TYPES, type Application, type Interview, type InterviewQuestion, type InterviewQuestionCategory, type InterviewQuestionDifficulty, type InterviewRoundType } from "@/lib/types";
 import { useToast } from "@/components/Toast";
 import { LoadSampleWorkspaceButton } from "@/components/LoadSampleWorkspaceButton";
 
@@ -21,7 +21,7 @@ export default function InterviewsPage() {
   const interviews = useInterviews();
   const toast = useToast();
   const [applicationId, setApplicationId] = useState("");
-  const [round, setRound] = useState<InterviewQuestionCategory>("HR");
+  const [round, setRound] = useState<InterviewRoundType>("HR");
   const [startsAt, setStartsAt] = useState(localInputDate);
   const [mode, setMode] = useState("Video");
   const [interviewer, setInterviewer] = useState("");
@@ -69,7 +69,7 @@ export default function InterviewsPage() {
         </div>
         <div className="resume-actions">
           {interviews.length === 0 && <LoadSampleWorkspaceButton />}
-          <Link className="btn sm" href="/question-bank">Open Question Bank</Link>
+          <Link className="btn sm" href="/question-bank">Interview Questions</Link>
         </div>
       </header>
 
@@ -88,8 +88,8 @@ export default function InterviewsPage() {
             </label>
             <label>
               Round type
-              <select value={round} onChange={(event) => setRound(event.target.value as InterviewQuestionCategory)}>
-                {INTERVIEW_QUESTION_CATEGORIES.map((item) => <option key={item}>{item}</option>)}
+              <select value={round} onChange={(event) => setRound(event.target.value as InterviewRoundType)}>
+                {INTERVIEW_ROUND_TYPES.map((item) => <option key={item}>{item}</option>)}
               </select>
             </label>
             <label>

@@ -147,10 +147,36 @@ test("Interview round question records can be created, edited, and viewed privat
   await roundCard.getByLabel("Question asked").fill(`${question} Updated`);
   await roundCard.getByRole("button", { name: "Save question" }).click();
   await expect(roundCard.getByText(`${question} Updated`)).toBeVisible();
-  await page.getByRole("link", { name: "Open Question Bank" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Interview Questions" }).click();
   await expect(page.getByRole("heading", { name: "My private questions" })).toBeVisible();
   await expect(page.getByText(`${question} Updated`)).toBeVisible();
   await expect(page.getByText("Your answer:")).toBeVisible();
+});
+
+test("Question bank has only Interview Questions and Programs tabs", async ({ page }) => {
+  await page.goto("/interviews");
+  await page.getByRole("main").getByRole("link", { name: "Interview Questions" }).click();
+  await expect(page).toHaveURL(/\/question-bank$/);
+  const tabs = page.getByRole("tab");
+  const javaQuestion = "How do ArrayList and LinkedList differ, and when would you use each?";
+  const hrQuestion = "How do you respond when a client or teammate disagrees with your proposed solution?";
+  const programQuestion = "Write a program to remove duplicate characters from a string.";
+
+  await expect(tabs).toHaveCount(2);
+  await expect(page.getByRole("tab", { name: "Interview Questions" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("Filter by category")).toHaveValue("");
+  await expect(page.getByText(javaQuestion, { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Filter by category").getByRole("option", { name: "Java" })).toHaveCount(1);
+  await expect(page.getByLabel("Filter by category").getByRole("option", { name: "HR" })).toHaveCount(1);
+  await expect(page.getByText(programQuestion, { exact: true })).toHaveCount(0);
+
+  await page.getByLabel("Filter by category").selectOption("HR");
+  await expect(page.getByText(hrQuestion, { exact: true })).toBeVisible();
+  await expect(page.getByText(javaQuestion, { exact: true })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Programs" }).click();
+  await expect(page.getByText(programQuestion, { exact: true })).toBeVisible();
+  await expect(page.getByText(javaQuestion, { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Filter by category")).toHaveCount(0);
 });
 
 test("Question bank contribution is explicit, anonymous, and excludes private answers and notes", async ({ page }) => {
@@ -176,10 +202,10 @@ test("Question bank contribution is explicit, anonymous, and excludes private an
   await roundCard.getByRole("button", { name: "Add question" }).click();
   await expect(roundCard.getByText(privateQuestion)).toBeVisible();
 
-  await page.getByRole("link", { name: "Open Question Bank" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Interview Questions" }).click();
   await expect(page.getByText("<img src=x onerror=alert(1)>")).toBeVisible();
   await expect(page.locator("img[src='x']")).toHaveCount(0);
-  await page.getByRole("button", { name: "Share this question anonymously…" }).click();
+  await page.locator(".question-item").filter({ hasText: privateQuestion }).getByRole("button", { name: "Share this question anonymously…" }).click();
   await expect(page.getByRole("textbox", { name: "Interview question" })).toHaveValue(privateQuestion);
   await expect(page.getByRole("button", { name: "Submit for moderation" })).toBeDisabled();
   await page.getByLabel(/I removed identifying or confidential details/).check();

@@ -90,8 +90,9 @@ export interface Interview extends SyncFields {
 
 export const INTERVIEW_QUESTION_CATEGORIES = [
   "HR",
-  "Programming/Coding",
   "Technical",
+  "Java",
+  "Programming/Coding",
   "System Design",
   "Managerial",
   "Behavioural",
@@ -99,6 +100,16 @@ export const INTERVIEW_QUESTION_CATEGORIES = [
   "Other",
 ] as const;
 export type InterviewQuestionCategory = (typeof INTERVIEW_QUESTION_CATEGORIES)[number];
+export const INTERVIEW_ROUND_TYPES = [
+  "HR",
+  "Technical",
+  "System Design",
+  "Managerial",
+  "Behavioural",
+  "Final",
+  "Other",
+] as const;
+export type InterviewRoundType = (typeof INTERVIEW_ROUND_TYPES)[number];
 export type InterviewQuestionDifficulty = "Easy" | "Medium" | "Hard";
 
 /** Personal interview notes sync as part of the private Interview record; never shared by default. */
