@@ -129,7 +129,7 @@ test("signed-in users complete their profile and see their first name on Today",
   await dialog.getByLabel("First name").fill("Asha");
   await dialog.getByLabel("Last name").fill("Patel");
   await dialog.getByLabel("Email").fill("person@example.com");
-  await dialog.getByLabel("Current company (optional)").fill("Example Labs");
+  await dialog.getByLabel("Current organization (optional)").fill("Example Labs");
   await dialog.getByRole("button", { name: "Save profile" }).click();
 
   await expect(dialog).not.toBeVisible();
@@ -139,5 +139,20 @@ test("signed-in users complete their profile and see their first name on Today",
   await expect(page.getByRole("heading", { name: "Good morning, Asha" })).toBeVisible();
   await page.getByRole("link", { name: "Edit profile" }).click();
   await expect(page).toHaveURL(/\/profile$/);
-  await expect(page.getByLabel("Current company (optional)")).toHaveValue("Example Labs");
+  await expect(page.getByText("Asha", { exact: true })).toBeVisible();
+  await expect(page.getByText("Patel", { exact: true })).toBeVisible();
+  await expect(page.getByText("person@example.com", { exact: true })).toBeVisible();
+  await expect(page.getByText("Example Labs", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit profile" }).click();
+  await expect(page.getByLabel("Current organization (optional)")).toHaveValue("Example Labs");
+  await page.getByLabel("Current organization (optional)").fill("Unsaved Organization");
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(page.getByText("Example Labs", { exact: true })).toBeVisible();
+  await expect(page.getByText("Unsaved Organization", { exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Edit profile" }).click();
+  await page.getByLabel("Current organization (optional)").fill("Updated Organization");
+  await page.getByRole("button", { name: "Save profile" }).click();
+  await expect(page.getByText("Updated Organization", { exact: true })).toBeVisible();
 });

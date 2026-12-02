@@ -8,9 +8,11 @@ import { useToast } from "./Toast";
 export function ProfileForm({
   account,
   onSaved,
+  onCancel,
 }: {
   account: AccountInfo;
   onSaved: () => Promise<void>;
+  onCancel?: () => void;
 }) {
   const toast = useToast();
   const [firstName, setFirstName] = useState(account.firstName ?? "");
@@ -59,11 +61,12 @@ export function ProfileForm({
         <input type="email" autoComplete="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} />
       </label>
       <label>
-        Current company (optional)
+        Current organization (optional)
         <input autoComplete="organization" maxLength={120} value={currentCompany} onChange={(event) => setCurrentCompany(event.target.value)} />
       </label>
       {error && <p role="alert" className="hint">{error}</p>}
       <div style={{ display: "flex", justifyContent: "end", gap: 8, marginTop: 4 }}>
+        {onCancel && <button type="button" className="btn" onClick={onCancel} disabled={saving}>Cancel</button>}
         <button type="submit" className="btn pri" disabled={saving}>{saving ? "Saving…" : "Save profile"}</button>
       </div>
     </form>
