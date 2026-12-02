@@ -1,11 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+import { encode } from "next-auth/jwt";
+import { E2E_AUTH_SECRET } from "./fixtures";
 
-test.use({ serviceWorkers: "block" });
+test.use({ authenticated: false, serviceWorkers: "block" });
 
-test("first email sign-in sends a one-time link and offers account creation", async ({ page }) => {
+async function mockEmailSignIn(page: Page) {
   let submittedForm = "";
-  await page.route("**/api/config", (route) => route.fulfill({ json: { auth: true, email: true } }));
-  await page.route("**/api/account", (route) => route.fulfill({ status: 401, json: { error: "Sign in required" } }));
   await page.route("**/api/auth/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/auth/providers") {
@@ -33,63 +34,17 @@ test("first email sign-in sends a one-time link and offers account creation", as
       await route.continue();
     }
   });
+  return () => submittedForm;
+}
 
-  await page.goto("/");
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
-  await page.getByLabel("Email address").fill("madhavi@example.com");
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-
-  await expect.poll(() => submittedForm).not.toBe("");
-  expect(new URLSearchParams(submittedForm).get("email")).toBe("madhavi@example.com");
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  expect(new URLSearchParams(submittedForm).get("callbackUrl")).toBe("/profile");
-});
-
-test("email sign-in stays disabled when server configuration is incomplete", async ({ page }) => {
-  await page.route("**/api/config", (route) => route.fulfill({ json: { auth: false, email: false } }));
-  await page.goto("/");
-
-  const signInButton = page.getByRole("button", { name: "Sign in or create account" });
-  await expect(signInButton).toBeDisabled();
-  await expect(signInButton).toHaveAttribute("title", "Email sign-in isn’t set up on this server yet");
-});
-
-test("canceling the sign-in prompt returns to guest mode", async ({ page }) => {
-  await page.route("**/api/config", (route) => route.fulfill({ json: { auth: true, email: true } }));
-  await page.route("**/api/account", (route) => route.fulfill({ status: 401, json: { error: "Sign in required" } }));
-  await page.goto("/");
-  await page.getByRole("button", { name: "Sign in or create account" }).click();
-
-  const dialog = page.getByRole("dialog", { name: "Sign in or create an account" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(dialog).not.toBeVisible();
-  await expect(page.getByText(/Guest mode/)).toBeVisible();
-
-  await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
-});
-
-test("signed-in users complete their profile and see their first name on Today", async ({ page }) => {
-  let signedIn = false;
-  let profile: {
-    id: string;
-    email: string;
-    name: string | null;
-    firstName: string | null;
-    lastName: string | null;
-    currentCompany: string | null;
-    pendingEmail: string | null;
-    image: string | null;
-    emailReminders: boolean;
-    emailAvailable: boolean;
-    memberSince: string;
-  } = {
-    id: "user-1",
+async function mockCredentialsLogin(page: Page, valid: boolean) {
+  let submittedEmail = "";
+  const account = {
+    id: "test-user",
     email: "person@example.com",
-    name: null,
-    firstName: null,
-    lastName: null,
+    name: "Test User",
+    firstName: "Test",
+    lastName: "User",
     currentCompany: null,
     pendingEmail: null,
     image: null,
@@ -97,63 +52,126 @@ test("signed-in users complete their profile and see their first name on Today",
     emailAvailable: true,
     memberSince: "2026-12-01T00:00:00.000Z",
   };
-  await page.route("**/api/config", (route) => route.fulfill({ json: { auth: true, email: true } }));
-  await page.route("**/api/account", async (route) => {
-    if (route.request().method() === "GET") {
-      await route.fulfill(signedIn ? { json: profile } : { status: 401, json: { error: "Sign in required" } });
-      return;
+  await page.route("**/api/auth/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/api/auth/providers") {
+      await route.fulfill({ json: { credentials: { id: "credentials", name: "Credentials", type: "credentials" } } });
+    } else if (path === "/api/auth/csrf") {
+      await route.fulfill({ json: { csrfToken: "test-csrf" } });
+    } else if (path === "/api/auth/session") {
+      await route.fulfill({ json: null });
+    } else if (path === "/api/auth/callback/credentials") {
+      submittedEmail = new URLSearchParams(route.request().postData() ?? "").get("email") ?? "";
+      if (!valid) {
+        await route.fulfill({ json: { url: "http://localhost:3100/login?error=CredentialsSignin&code=credentials" } });
+        return;
+      }
+      const sessionToken = await encode({
+        token: { sub: account.id, email: account.email, name: account.name },
+        secret: E2E_AUTH_SECRET,
+        salt: "authjs.session-token",
+      });
+      await route.fulfill({
+        json: { url: "http://localhost:3100/" },
+        headers: { "Set-Cookie": `authjs.session-token=${sessionToken}; Path=/; HttpOnly; SameSite=Lax` },
+      });
+    } else {
+      await route.continue();
     }
-    const body = route.request().postDataJSON() as { firstName: string; lastName: string; currentCompany: string; email: string };
-    profile = { ...profile, firstName: body.firstName, lastName: body.lastName, currentCompany: body.currentCompany, name: `${body.firstName} ${body.lastName}` };
-    await route.fulfill({
-      json: { firstName: profile.firstName, lastName: profile.lastName, currentCompany: profile.currentCompany, email: profile.email, pendingEmail: null },
-    });
   });
-  await page.route("**/api/sync", (route) =>
-    route.fulfill({ json: { now: new Date().toISOString(), changes: {}, prefs: null } }),
-  );
+  if (valid) {
+    await page.route("**/api/account", (route) =>
+      route.fulfill({ json: account }),
+    );
+  }
+  return () => submittedEmail;
+}
 
-  await page.goto("/settings");
-  await page.getByRole("button", { name: "Load sample data" }).click();
-  await expect(page.getByTestId("toast")).toHaveText("Loaded 18 sample applications.");
+test("unauthenticated visitors see login only and protected URLs redirect", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+  await expect(page.getByText("YOUR CAREER, ORGANIZED")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Create account", exact: true })).toBeVisible();
+  await expect(page.getByLabel("Email address")).toBeVisible();
+  await expect(page.locator('input[autocomplete="current-password"]')).toBeVisible();
+  await expect(page.locator(".side")).toHaveCount(0);
 
-  signedIn = true;
-  await page.goto("/profile");
-  const dialog = page.getByRole("dialog", { name: "Edit your profile" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "Later" })).toHaveCount(0);
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeVisible();
-  await expect(page.getByRole("heading", { name: "My profile" })).toBeVisible();
-  await dialog.getByLabel("First name").fill("Asha");
-  await dialog.getByLabel("Last name").fill("Patel");
-  await dialog.getByLabel("Email").fill("person@example.com");
-  await dialog.getByLabel("Current organization (optional)").fill("Example Labs");
-  await dialog.getByRole("button", { name: "Save profile" }).click();
+  await page.goto("/interviews");
+  await expect(page).toHaveURL(/\/login\?callbackUrl=/);
+  await expect(page.getByRole("heading", { name: "Welcome back." })).toBeVisible();
+});
 
-  await expect(dialog).not.toBeVisible();
-  const mergeDialog = page.getByRole("dialog", { name: "Add your data to your account" });
-  await expect(mergeDialog).toBeVisible();
-  await mergeDialog.getByRole("button", { name: "Add 18 to my account" }).click();
-  await expect(page.getByRole("heading", { name: "Good morning, Asha" })).toBeVisible();
-  await page.getByRole("link", { name: "Edit profile" }).click();
-  await expect(page).toHaveURL(/\/profile$/);
-  await expect(page.getByText("Asha", { exact: true })).toBeVisible();
-  await expect(page.getByText("Patel", { exact: true })).toBeVisible();
-  await expect(page.getByText("person@example.com", { exact: true })).toBeVisible();
-  await expect(page.getByText("Example Labs", { exact: true })).toBeVisible();
+test("login rejects invalid credentials with a generic error", async ({ page }) => {
+  const submittedEmail = await mockCredentialsLogin(page, false);
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("person@example.com");
+  await page.locator('input[autocomplete="current-password"]').fill("WrongPassword1!");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.locator(".auth-error[role='alert']")).toContainText("Email or password is incorrect.");
+  expect(submittedEmail()).toBe("person@example.com");
+});
 
-  await page.getByRole("button", { name: "Edit profile" }).click();
-  await expect(page.getByLabel("Current organization (optional)")).toHaveValue("Example Labs");
-  await page.getByLabel("Current organization (optional)").fill("Unsaved Organization");
-  await page.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(page.getByText("Example Labs", { exact: true })).toBeVisible();
-  await expect(page.getByText("Unsaved Organization", { exact: true })).toHaveCount(0);
+test("valid credentials redirect to the protected Today page", async ({ page }) => {
+  const submittedEmail = await mockCredentialsLogin(page, true);
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill("person@example.com");
+  await page.locator('input[autocomplete="current-password"]').fill("StrongPassword1!");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
+  await expect(page).toHaveURL("http://localhost:3100/");
+  expect(submittedEmail()).toBe("person@example.com");
+});
 
-  await page.getByRole("button", { name: "Edit profile" }).click();
-  await page.getByLabel("Current organization (optional)").fill("Updated Organization");
-  await page.getByRole("button", { name: "Save profile" }).click();
-  await expect(page.getByText("Updated Organization", { exact: true })).toBeVisible();
+test("signup validates and sends a verification link without exposing duplicate-account status", async ({ page }) => {
+  const submittedForm = await mockEmailSignIn(page);
+  let registration: Record<string, unknown> | undefined;
+  await page.route("**/api/auth/register", async (route) => {
+    registration = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ status: 202, json: { accepted: true } });
+  });
+
+  await page.goto("/signup");
+  await page.getByLabel("First name").fill("Asha");
+  await page.getByLabel("Last name").fill("Patel");
+  await page.getByLabel("Email address").fill("asha@example.com");
+  await page.getByLabel("Create password").fill("StrongPassword1!");
+  await page.getByLabel("Confirm password").fill("StrongPassword1!");
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await expect.poll(() => registration).toMatchObject({
+    firstName: "Asha",
+    lastName: "Patel",
+    email: "asha@example.com",
+    password: "StrongPassword1!",
+  });
+  await expect.poll(() => submittedForm()).not.toBe("");
+  expect(new URLSearchParams(submittedForm()).get("email")).toBe("asha@example.com");
+  await expect(page.getByRole("heading", { name: "Verify your email" })).toBeVisible();
+});
+
+test("forgot password gives a non-enumerating confirmation", async ({ page }) => {
+  await page.route("**/api/auth/forgot-password", (route) =>
+    route.fulfill({ json: { message: "If a verified account matches that email, password reset instructions are on the way." } }),
+  );
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email address").fill("nobody@example.com");
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText(/If a verified account matches that email/)).toBeVisible();
+});
+
+test("a valid reset link updates the password and returns to login", async ({ page }) => {
+  let resetRequest: Record<string, unknown> | undefined;
+  await page.route("**/api/auth/reset-password", async (route) => {
+    resetRequest = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ json: { reset: true } });
+  });
+  await page.goto("/reset-password?token=reset-token-abcdefghijklmnopqrstuvwxyz");
+  const passwordFields = page.locator('input[autocomplete="new-password"]');
+  await passwordFields.nth(0).fill("UpdatedPassword2!");
+  await passwordFields.nth(1).fill("UpdatedPassword2!");
+  await page.getByRole("button", { name: "Reset password" }).click();
+  await expect(page).toHaveURL(/\/login\?passwordReset=1$/);
+  expect(resetRequest).toEqual({ token: "reset-token-abcdefghijklmnopqrstuvwxyz", password: "UpdatedPassword2!" });
 });

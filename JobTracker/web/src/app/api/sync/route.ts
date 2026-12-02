@@ -11,5 +11,5 @@ export async function POST(req: Request) {
       if (e instanceof BadRequest) return json({ error: e.message }, 400);
       throw e;
     }
-  });
+  }, req);
 }

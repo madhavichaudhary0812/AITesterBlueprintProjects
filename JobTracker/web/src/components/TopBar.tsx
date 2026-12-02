@@ -4,11 +4,13 @@ import { useOnline } from "@/lib/hooks";
 import { useAppUI } from "./AppUI";
 import { AccountBanner, Avatar } from "./AccountBits";
 import { Bell } from "./Bell";
+import { useAccount } from "./Account";
 
 /** Top bar from the prototype: search, Offline badge, Add job, bell, account. */
 export function TopBar() {
   const online = useOnline();
   const { openAdd, query, setQuery } = useAppUI();
+  const { signOut } = useAccount();
   return (
     <>
       <div className="top">
@@ -22,6 +24,7 @@ export function TopBar() {
         </button>
         <Bell />
         <Avatar />
+        <button type="button" className="btn sm" onClick={() => void signOut()}>Log out</button>
       </div>
       <AccountBanner />
     </>

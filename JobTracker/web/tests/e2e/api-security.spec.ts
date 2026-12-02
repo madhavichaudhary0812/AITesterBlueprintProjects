@@ -25,14 +25,14 @@ test("question submissions and moderation fail closed without an authenticated s
       consent: true,
     },
   });
-  expect([401, 503]).toContain(contribution.status());
+  expect([401, 403, 503]).toContain(contribution.status());
 
   const queue = await request.get("/api/question-bank/moderation");
   expect([401, 503]).toContain(queue.status());
 
   const change = await request.post("/api/question-bank/moderation", { data: { id: "unknown", action: "approve" } });
-  expect([401, 503]).toContain(change.status());
+  expect([401, 403, 503]).toContain(change.status());
 
   const sync = await request.post("/api/sync", { data: { since: null, changes: {}, prefs: null } });
-  expect([401, 503]).toContain(sync.status());
+  expect([401, 403, 503]).toContain(sync.status());
 });

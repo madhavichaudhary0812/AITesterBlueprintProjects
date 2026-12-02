@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 /** Noon today in Asia/Kolkata, so 09:00 reminders for today are due. */
 function noonToday(): Date {

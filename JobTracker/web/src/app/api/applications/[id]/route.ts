@@ -16,13 +16,13 @@ export async function PATCH(req: Request, ctx: RouteContext<"/api/applications/[
     if (!body) return json({ error: "Body must be a JSON object." }, 400);
     const r = await patchApplication(db, userId, id, body);
     return r.ok ? json({ application: r.value }) : json({ error: r.error, fields: r.fields }, r.status);
-  });
+  }, req);
 }
 
-export async function DELETE(_req: Request, ctx: RouteContext<"/api/applications/[id]">) {
+export async function DELETE(req: Request, ctx: RouteContext<"/api/applications/[id]">) {
   const { id } = await ctx.params;
   return withUser(async (db, userId) => {
     const r = await deleteApplicationFor(db, userId, id);
     return r.ok ? json({ deleted: r.value.id }) : json({ error: r.error }, r.status);
-  });
+  }, req);
 }

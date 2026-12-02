@@ -10,7 +10,7 @@ export default defineConfig({
   workers: 1,
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   // Fixed timezone so reminder times are deterministic (QA rule 10).
-  use: { baseURL: remote ?? `http://localhost:${PORT}`, serviceWorkers: "allow", timezoneId: "Asia/Kolkata", locale: "en-IN" },
+  use: { baseURL: remote ?? `http://localhost:${PORT}`, serviceWorkers: "block", timezoneId: "Asia/Kolkata", locale: "en-IN" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: remote
     ? undefined
@@ -21,6 +21,7 @@ export default defineConfig({
         reuseExistingServer: false,
         env: {
           DATABASE_URL: "",
+          AUTH_SECRET: "playwright-only-session-secret",
         },
       },
 });

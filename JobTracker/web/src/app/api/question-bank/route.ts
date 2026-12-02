@@ -43,5 +43,5 @@ export async function POST(req: Request) {
       if (isUniqueConflict(error)) return json({ error: "This question already exists or is awaiting moderation." }, 409);
       throw error;
     }
-  });
+  }, req);
 }

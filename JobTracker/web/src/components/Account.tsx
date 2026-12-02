@@ -3,7 +3,7 @@
 import { signIn as authSignIn, signOut as authSignOut } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { db } from "@/lib/db";
+import { db, recordTables } from "@/lib/db";
 import { getMeta, installSyncHooks, setMeta, syncOnce } from "@/lib/sync";
 import { Modal } from "./Modal";
 import { ProfileEditor } from "./ProfileEditor";
@@ -26,9 +26,10 @@ export interface AccountInfo {
 type SyncState = "idle" | "syncing" | "synced" | "error";
 
 interface AccountCtx {
-  /** Passwordless email sign-in is configured on this server. */
+  /** Database, password, and email authentication are configured on this server. */
   authAvailable: boolean;
   account: AccountInfo | null;
+  accountDataReady: boolean;
   loading: boolean;
   sync: SyncState;
   lastSyncAt: string | null;
@@ -54,6 +55,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [authAvailable, setAuthAvailable] = useState(false);
   const [account, setAccount] = useState<AccountInfo | null>(null);
+  const [dataReadyUserId, setDataReadyUserId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [sync, setSync] = useState<SyncState>("idle");
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
@@ -64,6 +66,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [signInLinkSent, setSignInLinkSent] = useState(false);
   const [sendingSignInLink, setSendingSignInLink] = useState(false);
   const busy = useRef(false);
+  const accountDataReady = Boolean(account && dataReadyUserId === account.id);
 
   const refresh = useCallback(async () => {
     try {
@@ -122,20 +125,40 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     hooksInstalled = true;
   }, []);
 
-  // First sign-in in this browser: preview the guest data before merging it (G1).
+  // Keep data from a previous signed-in account out of the next account's local database.
   useEffect(() => {
-    if (!account?.firstName?.trim() || !account.lastName?.trim()) return;
+    if (!account) return;
     void (async () => {
       const synced = await getMeta(db, "syncedUserId");
       if (synced === account.id) {
+        setDataReadyUserId(account.id);
         void syncNow();
         return;
       }
-      const count = await db.applications.count();
-      if (count > 0) setMerge({ count });
-      else await firstSync();
+      try {
+        if (synced) {
+          const tables = [...recordTables(db), db.prefs, db.tombstones];
+          await db.transaction("rw", tables, async () => {
+            await Promise.all(tables.map((table) => table.clear()));
+            await db.meta.bulkDelete(["lastPushedAt", "lastPulledAt", "lastSyncAt"]);
+          });
+        } else {
+          const tables = [...recordTables(db), db.prefs];
+          const count = (await Promise.all(tables.map((table) => table.count()))).reduce((sum, value) => sum + value, 0);
+          if (count > 0) {
+            setMerge({ count });
+            return;
+          }
+        }
+        await setMeta(db, "syncedUserId", account.id);
+        await firstSync();
+        setDataReadyUserId(account.id);
+      } catch {
+        setSync("error");
+        toast("Could not prepare this account's local data. Reload the page to try again.");
+      }
     })();
-  }, [account, firstSync, syncNow]);
+  }, [account, firstSync, syncNow, toast]);
 
   useEffect(() => {
     if (!account) return;
@@ -152,11 +175,11 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [account, syncNow]);
 
   const signOut = useCallback(async () => {
-    await authSignOut({ redirect: false });
+    await authSignOut({ redirect: false, redirectTo: "/login" });
     setAccount(null);
     setSync("idle");
-    toast("Signed out. Your data stays in this browser.");
-  }, [toast]);
+    router.replace("/login");
+  }, [router]);
 
   const signIn = useCallback(() => {
     setSignInEmail("");
@@ -188,8 +211,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [signInEmail]);
 
   const value = useMemo<AccountCtx>(
-    () => ({ authAvailable, account, loading, sync, lastSyncAt, signIn, signOut, refresh, syncNow }),
-    [authAvailable, account, loading, sync, lastSyncAt, signIn, signOut, refresh, syncNow],
+    () => ({ authAvailable, account, accountDataReady, loading, sync, lastSyncAt, signIn, signOut, refresh, syncNow }),
+    [authAvailable, account, accountDataReady, loading, sync, lastSyncAt, signIn, signOut, refresh, syncNow],
   );
 
   return (
@@ -235,7 +258,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       </Modal>
       <Modal open={merge !== null} onClose={() => setMerge(null)} label="Add your data to your account">
         <h2>Continue with your account</h2>
-        <p>Found {merge?.count} applications in this browser. Add them to your account? Records already in your account are matched, so nothing is duplicated.</p>
+        <p>Found {merge?.count} local records or preferences in this browser. Add them to your account? Records already in your account are matched, so nothing is duplicated.</p>
         <div style={{ display: "flex", gap: 8, justifyContent: "end", flexWrap: "wrap", marginTop: 12 }}>
           <button
             type="button"
@@ -253,15 +276,18 @@ export function AccountProvider({ children }: { children: ReactNode }) {
             onClick={async () => {
               const n = merge?.count ?? 0;
               setMerge(null);
+              if (!account) return;
+              await setMeta(db, "syncedUserId", account.id);
               await firstSync();
-              toast(`Signed in. ${n} applications synced. Gmail reminders are on.`);
+              setDataReadyUserId(account.id);
+              toast(`Signed in. ${n} local records and preferences synced.`);
             }}
           >
             Add {merge?.count} to my account
           </button>
         </div>
       </Modal>
-      {account && (
+      {account && !["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email"].includes(pathname) && (
         <ProfileEditor
           key={`${account.id}:${account.firstName ?? ""}:${account.lastName ?? ""}:${account.email ?? ""}:${account.currentCompany ?? ""}`}
           account={account}

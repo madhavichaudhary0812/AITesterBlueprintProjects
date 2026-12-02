@@ -11,7 +11,7 @@ datasource db {
   provider = "postgresql"
 }
 
-// ---------- Auth.js (passwordless email sign-in) ----------
+// ---------- Auth.js ----------
 
 model User {
   id             String    @id @default(cuid())
@@ -21,6 +21,7 @@ model User {
   currentCompany String?
   email          String?   @unique
   emailVerified  DateTime?
+  passwordHash   String?
   image          String?
   createdAt      DateTime  @default(now())
   /// Synced preferences (timezone, reminder time, quiet hours, rules…), same shape as the browser's Prefs.
@@ -34,6 +35,7 @@ model User {
   accounts              Account[]
   sessions              Session[]
   emailChangeTokens     EmailChangeToken[]
+  passwordResetTokens   PasswordResetToken[]
   applications          Application[]
   stageEvents           StageEvent[]
   activityEvents        ActivityEvent[]
@@ -91,6 +93,16 @@ model EmailChangeToken {
 
   @@index([userId])
   @@index([email])
+}
+
+model PasswordResetToken {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 // ---------- Synced records ----------

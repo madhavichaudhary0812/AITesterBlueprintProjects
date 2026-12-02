@@ -120,14 +120,14 @@ export async function PATCH(req: Request) {
       select: { email: true },
     });
     return json({ firstName, lastName, currentCompany: currentCompany || null, email: updated.email, pendingEmail });
-  });
+  }, req);
 }
 
 /** DELETE /api/account — removes every row, revokes Google access, ends the session (D1). */
-export async function DELETE() {
+export async function DELETE(req: Request) {
   return withUser(async (db, userId) => {
     const r = await deleteAccount(db, userId, revokeGoogleToken);
     await signOut({ redirect: false });
     return json({ deleted: true, googleRevoked: r.revoked });
-  });
+  }, req);
 }

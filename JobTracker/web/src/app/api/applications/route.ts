@@ -11,5 +11,5 @@ export async function POST(req: Request) {
     if (!body) return json({ error: "Body must be a JSON object." }, 400);
     const r = await createApplicationFor(db, userId, body);
     return r.ok ? json({ application: r.value }, 201) : json({ error: r.error, fields: r.fields, existing: r.existing }, r.status);
-  });
+  }, req);
 }

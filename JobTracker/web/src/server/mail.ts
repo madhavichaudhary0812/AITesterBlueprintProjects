@@ -45,6 +45,19 @@ export async function sendEmailChangeVerification(to: string, verificationUrl: s
   });
 }
 
+export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<void> {
+  const user = process.env.GMAIL_USER;
+  const pass = process.env.GMAIL_APP_PASSWORD;
+  if (!user || !pass) throw new Error("GMAIL_USER and GMAIL_APP_PASSWORD are not set");
+  const transport = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
+  await transport.sendMail({
+    from: process.env.EMAIL_FROM ?? `Job Tracker By Madhavi <${user}>`,
+    to,
+    subject: "Reset your Job Tracker password",
+    text: `Use this link to reset your Job Tracker password:\n\n${resetUrl}\n\nThis link expires in one hour and can only be used once. If you did not request a reset, you can ignore this email.`,
+  });
+}
+
 const secret = () => {
   const s = process.env.AUTH_SECRET;
   if (!s) throw new Error("AUTH_SECRET is not set");

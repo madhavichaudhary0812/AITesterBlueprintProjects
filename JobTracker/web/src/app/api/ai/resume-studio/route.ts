@@ -133,5 +133,5 @@ export async function POST(request: Request) {
     }
 
     return json({ response: providerBody.result.response.trim() });
-  });
+  }, request);
 }

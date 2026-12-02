@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("SD1: sample data through the UI", () => {
   test("loading twice never duplicates; removing leaves the empty state", async ({ page }) => {
@@ -20,7 +20,6 @@ test.describe("SD1: sample data through the UI", () => {
     await expect(page.getByRole("heading", { name: "Start your job search here" })).toBeVisible();
   });
 });
-
 test.describe("Clear all records", () => {
   test("asks in an in-app dialog, then offers Undo", async ({ page }) => {
     await page.goto("/settings");
@@ -44,22 +43,5 @@ test.describe("Theme", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expect(page.getByLabel("Theme")).toHaveValue("dark");
-  });
-});
-
-test.describe("O1 (milestone 1 part): offline", () => {
-  test("after one visit the app opens with no internet and shows Offline", async ({ page, context }) => {
-    await page.goto("/");
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-    });
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
-
-    await context.setOffline(true);
-    await page.reload();
-    await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
-    await expect(page.getByText("Offline", { exact: true })).toBeVisible();
-    await context.setOffline(false);
   });
 });

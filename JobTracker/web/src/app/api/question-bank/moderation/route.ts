@@ -18,7 +18,7 @@ export async function GET() {
       orderBy: { submittedAt: "asc" },
       take: 100,
     });
-    return json({ questions });
+    return json({ questions     });
   });
 }
 
@@ -43,5 +43,5 @@ export async function POST(req: Request) {
     });
     if (!update.count) return json({ error: "Contribution not found or already moderated." }, 404);
     return json({ status: action });
-  });
+  }, req);
 }

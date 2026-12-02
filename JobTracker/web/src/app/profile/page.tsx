@@ -1,18 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ProfileForm } from "@/components/ProfileEditor";
 import { useAccount } from "@/components/Account";
 import { PageHeader } from "@/components/PageHeader";
+import { ChangePasswordForm } from "@/components/ChangePasswordForm";
 
 export default function ProfilePage() {
   const { account, loading, authAvailable, signIn, refresh } = useAccount();
+  const router = useRouter();
   const [editing, setEditing] = useState<boolean | null>(null);
   const profileComplete = Boolean(account?.firstName?.trim() && account.lastName?.trim() && account.email?.trim());
   const showEditor = editing ?? !profileComplete;
+  const goBack = () => {
+    const previousPath = window.sessionStorage.getItem("job-tracker:last-portal-path");
+    router.push(previousPath && previousPath !== "/profile" ? previousPath : "/");
+  };
 
   return (
     <section className="view">
+      <button type="button" className="btn sm" onClick={goBack} style={{ marginBottom: 14 }}>← Back</button>
       <PageHeader title="My profile" sub="Manage your personal details and organization." />
       {loading ? (
         <div className="card" aria-busy="true" />
@@ -66,6 +74,7 @@ export default function ProfilePage() {
           </button>
         </div>
       )}
+      {account && <ChangePasswordForm />}
     </section>
   );
 }

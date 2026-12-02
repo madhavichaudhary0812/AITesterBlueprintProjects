@@ -9,7 +9,7 @@ Next.js app built from `../jobTracker_RicePrmopt.md`, `../jobTracker_Requirement
 | 1. Foundation | Project setup, design system, guest mode (IndexedDB via Dexie), sample data, settings, PWA/offline | Existing |
 | 2. Tracker | Today, Board, Table, Calendar, job management, search, filters, import/export | Existing |
 | 3. Reminders | In-browser reminder engine, follow-ups, bell and permissions | Existing |
-| 4. Accounts and sync | Passwordless email sign-in, Prisma/Postgres sync, server reminders, Gmail and admin status | Existing; requires deployment configuration |
+| 4. Accounts and sync | Email/password accounts, email verification, password reset, protected portal, Prisma/Postgres sync, server reminders, Gmail and admin status | Implemented; requires deployment configuration |
 | 5. Depth and insights | Interviews and private question records, Resume & JD Studio (Phases 1–3), anonymous moderated Question Bank; other depth modules remain separate | Partially implemented |
 | 6. Chrome extension | Save from job sites and alerts | Not verified as part of this change |
 | 7. Hardening | CI automation, accessibility, performance and deployment verification | In progress |
@@ -45,15 +45,23 @@ Cloudflare states that standard Workers AI inference inputs/outputs are not reta
 
 For Vercel, add both Cloudflare variables as server-side environment variables for the desired Preview/Production environments, save, and redeploy. Do not share the token in chat or expose it in a `NEXT_PUBLIC_` variable.
 
-### Enable passwordless email sign-in locally
+### Enable authentication locally
 
-Users enter an email and receive a one-time sign-in link. The first verified sign-in creates a private account; no password or Google OAuth client is needed. The link expires after 15 minutes.
+Users can create an account with their name, email and password, then verify the email using a one-time link. Verified users can sign in with email/password or request an email sign-in link. Password reset links are single-use and expire after one hour. The email verification and sign-in link expires after 15 minutes.
 
-Sign-in needs a reachable PostgreSQL database plus `AUTH_SECRET`, `GMAIL_USER`, and `GMAIL_APP_PASSWORD`. Generate the auth secret with `openssl rand -base64 32`. For Gmail SMTP, create an App Password in the sender Google account (two-step verification must be enabled). Put these values in the ignored `JobTracker/web/.env` file and restart the app. Do not use the account's normal password or commit these secrets.
+Authentication needs a reachable PostgreSQL database plus `AUTH_SECRET`, `GMAIL_USER`, and `GMAIL_APP_PASSWORD`. Generate the auth secret with `openssl rand -base64 32`. For Gmail SMTP, create an App Password in the sender Google account (two-step verification must be enabled). Put these values in the ignored `JobTracker/web/.env` file and restart the app. Do not use the account's normal password or commit these secrets.
 
-In Vercel, set the same variables under the project's Environment Variables and redeploy. Guest mode is expected while any required value is missing. Gmail SMTP has sending limits, so it is suitable for low-volume testing; a transactional email service may be needed if usage grows. No Gmail inbox access is requested.
+Apply the schema migration before using the updated app:
 
-After sign-in, users can set their first and last name, email, and optional current company. The profile icon opens the profile page, and the same fields are available from Settings. A changed sign-in email takes effect only after confirming the verification link sent to the new address.
+```bash
+npx prisma migrate deploy
+```
+
+In Vercel, set the same variables under the project's Environment Variables and redeploy; the configured Vercel build runs pending Prisma migrations when `DATABASE_URL` is present. Authentication stays unavailable while any required value is missing. Gmail SMTP has sending limits, so it is suitable for low-volume testing; a transactional email service may be needed if usage grows. No Gmail inbox access is requested.
+
+Unauthenticated visitors see only the login and create-account screens; protected pages redirect to login and authenticated APIs require a session. Registration requires first name, last name, email and a strong password. Profile details are prefilled from registration, and changing the sign-in email requires confirming a link sent to the new address. Users can set or change their password from Profile. Existing passwordless accounts can request a sign-in link from the login screen, then set a password from Profile. Switching accounts in one browser clears the previous account's local records before syncing the new account; legacy guest records are offered for merging only after explicit consent.
+
+Auth.js uses JWT sessions for credentials login. Existing users may need to sign in again after deployment. Passwords are stored as scrypt hashes; reset tokens are stored as hashes and consumed once.
 
 ## Checks
 
