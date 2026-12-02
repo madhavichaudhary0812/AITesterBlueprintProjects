@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: false,
   workers: 1,
-  reporter: "list",
+  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   // Fixed timezone so reminder times are deterministic (QA rule 10).
   use: { baseURL: remote ?? `http://localhost:${PORT}`, serviceWorkers: "allow", timezoneId: "Asia/Kolkata", locale: "en-IN" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
@@ -19,5 +19,8 @@ export default defineConfig({
         url: `http://localhost:${PORT}`,
         timeout: 300_000,
         reuseExistingServer: false,
+        env: {
+          DATABASE_URL: "",
+        },
       },
 });

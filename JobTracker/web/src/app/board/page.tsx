@@ -51,16 +51,16 @@ const stageFor = (c: Column): StageName => (c === "Closed" ? "Rejected" : c);
 
 /** Arrow keys jump the held card to the previous or next column (K1). */
 const columnJump: KeyboardCoordinateGetter = (event, { currentCoordinates }) => {
-  if (event.code !== "ArrowRight" && event.code !== "ArrowLeft") return undefined;
+  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return undefined;
   event.preventDefault();
   const cols = [...document.querySelectorAll<HTMLElement>("[data-col]")];
   const rects = cols.map((c) => c.getBoundingClientRect());
   const i = rects.findIndex((r) => currentCoordinates.x >= r.left && currentCoordinates.x < r.right);
-  const j = i + (event.code === "ArrowRight" ? 1 : -1);
+  const j = i + (event.key === "ArrowRight" ? 1 : -1);
   if (i < 0 || j < 0 || j >= cols.length) return currentCoordinates;
   cols[j].scrollIntoView({ block: "nearest", inline: "nearest" });
   const r = cols[j].getBoundingClientRect();
-  return { x: r.left + 12, y: r.top + 12 };
+  return { x: r.left + 12, y: currentCoordinates.y };
 };
 
 function DraggableCard({ app, interviews, today }: { app: Application; interviews: Interview[]; today: Date }) {

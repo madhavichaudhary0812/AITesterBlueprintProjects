@@ -52,11 +52,6 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [merge, setMerge] = useState<{ count: number } | null>(null);
   const busy = useRef(false);
 
-  if (!hooksInstalled && typeof window !== "undefined") {
-    installSyncHooks(db);
-    hooksInstalled = true;
-  }
-
   const refresh = useCallback(async () => {
     try {
       const cfg = (await (await fetch("/api/config")).json()) as { auth: boolean };
@@ -105,8 +100,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [account]);
 
   useEffect(() => {
-    void refresh();
+    void Promise.resolve().then(refresh);
   }, [refresh]);
+
+  useEffect(() => {
+    if (hooksInstalled) return;
+    installSyncHooks(db);
+    hooksInstalled = true;
+  }, []);
 
   // First sign-in in this browser: preview the guest data before merging it (G1).
   useEffect(() => {

@@ -19,6 +19,7 @@ const NAV: NavItem[] = [
   { href: "/goals", label: "Goals" },
   { group: "Details" },
   { href: "/interviews", label: "Interviews" },
+  { href: "/question-bank", label: "Question Bank" },
   { href: "/companies", label: "Companies" },
   { href: "/contacts", label: "Contacts" },
   { href: "/resumes", label: "Resumes" },

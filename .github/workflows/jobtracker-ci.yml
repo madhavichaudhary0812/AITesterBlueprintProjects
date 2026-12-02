@@ -1,0 +1,48 @@
+name: JobTracker CI
+
+on:
+  push:
+    paths:
+      - "JobTracker/**"
+      - ".github/workflows/jobtracker-ci.yml"
+  pull_request:
+    paths:
+      - "JobTracker/**"
+      - ".github/workflows/jobtracker-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jobtracker-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: JobTracker/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: JobTracker/web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:e2e
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jobtracker-playwright-report
+          path: |
+            JobTracker/web/playwright-report/
+            JobTracker/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 14

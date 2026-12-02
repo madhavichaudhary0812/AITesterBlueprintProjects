@@ -88,6 +88,7 @@ test("K1: Space, arrow right, Space moves the card one stage and announces it", 
   await c.focus();
   await page.keyboard.press("Space");
   await expect(live).toHaveText("Kestrel Pay is over Applied.");
+  await expect(c).toHaveClass(/dragging/);
   await page.keyboard.press("ArrowRight");
   await expect(live).toHaveText("Kestrel Pay is over Screening.");
   await page.keyboard.press("Space");

@@ -19,3 +19,10 @@ export const adminEmails = () =>
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
+
+/** Anonymous question-bank submissions are moderated by this explicit, separate allowlist. */
+export const questionBankModeratorEmails = () =>
+  (process.env.QUESTION_BANK_MODERATOR_EMAILS ?? "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);

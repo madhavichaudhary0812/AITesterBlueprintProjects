@@ -42,10 +42,14 @@ Job Tracker By Madhavi is a public web app on Vercel, plus a Chrome extension, t
 | Admin alerts | No alert email. An admin status page shows the last reminder run, failed sends and recent errors |
 | Accounts | Guest first: no sign-up, data stays in the browser and works offline. Optional Google sign-in syncs to the cloud, works across devices and turns on Gmail reminders (decided 2 Dec) |
 | Stack vs a simple localhost tracker | Keep Next.js + Dexie (IndexedDB) + optional cloud, not Vite-only with no backend: the backend is what makes Gmail reminders, cross-device sync and alerts while the app is closed possible. Guests still get the same 100% local, no-login experience (decided 2 Dec) |
+| Resume/JD workflow | Implement source review, one consolidated fact-gathering round, and JD analysis without an in-app model call. User copies prompts to a provider they choose and pastes results back. No tailored rewrite or export until separately approved |
+| Interview questions | Personal questions, answers, difficulty, feedback, and preparation notes are private by default and stored with each user's interview round |
+| Shared Question Bank | Sharing is optional and anonymous to the public. Only a selected question, category, and optional difficulty are submitted; moderation is required before publication |
+| AI integration | No application-owned AI calls, provider keys, or AI credits in Phases 1–3. User-owned API/OAuth integration remains a proposal awaiting owner approval; account subscriptions are not assumed to include API access |
 
 ## Feature requirements
 
-Fourteen modules. The table below gives each one a priority and a phase; pass/fail tests for the riskiest ones are under Acceptance criteria.
+Sixteen modules. The table below gives each one a priority and a phase; pass/fail tests for the riskiest ones are under Acceptance criteria.
 
 | # | Module | Phase | Priority | What "Must" covers |
 | --- | --- | --- | --- | --- |
@@ -63,6 +67,8 @@ Fourteen modules. The table below gives each one a priority and a phase; pass/fa
 | 9 | Offers | 3 | Could | Whole module |
 | 11 | AI assistant | 4 (proposed) | Could | Not in v1 |
 | 14 | Goals | 2 | Should | Weekly goal is Must (module 5); the rest Should |
+| 15 | Resume & JD Studio (Phases 1–3 only) | 3 | Must | Local document/text input, review and JD prompts, one fact-gathering pass, and paste-back responses; no in-app AI call |
+| 16 | Interview Question Tracker and shared Question Bank | 3 | Must | Private per-round question records; optional anonymous, rate-limited contributions; human moderation and exact duplicate detection |
 
 If time runs short, v1 launches with every Must item; Should and Could items follow in later releases.
 
@@ -70,7 +76,7 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 
 | Item | Cost | Free stand-in in v1 |
 | --- | --- | --- |
-| AI assistant (module 11) | AI credits | None; module hidden |
+| Direct AI integrations (module 11) | Provider API access/usage may be paid and subscriptions do not necessarily include it | Manual prompt copy/paste with user-selected external tools; no application-owned AI usage |
 | Chrome Web Store listing | One-time developer fee | Free zip download from GitHub; installed with Chrome's "Load unpacked" (no auto-updates; Developer mode needed) |
 | Own domain + Resend sending | Domain yearly fee | Reminder emails sent from your Gmail with an app password |
 | Email-link sign-in | Needs the domain | Google sign-in only |
@@ -159,12 +165,23 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 
 ### 6. Interviews
 
-- Log each round: type (HR, technical, manager, case, final), date and time, interviewer, mode (video, phone, on-site), meeting link
-- Prep notes, questions asked, my answers, self-rating 1–5, outcome
+- Log each round: type (HR, programming/coding, technical, system design, managerial, behavioural, final, other), date and time, interviewer, mode (video, phone, on-site), meeting link
+- For every round, add, edit, and delete questions asked; store the category, answer, difficulty (easy / medium / hard), feedback, and preparation notes
+- Questions, answers, feedback, and notes are private to the owner by default and sync only with that owner's account
+- Sharing is a separate, deliberate action on one question. It never includes the answer, feedback, preparation notes, employer, role, interviewer, or identity
 - "Add to Google Calendar" link and .ics download for every interview
 
 * Result and feedback for each round, and next-round tracking
 * Interviews also shown on their own calendar view
+
+**Interview Question Bank**
+
+- A dedicated page searches the user's private questions and displays approved shared questions
+- Personal records stay private. A contribution requires sign-in, explicit anonymous-sharing consent, and submits only the question, category, and optional difficulty
+- Every contribution remains pending until human moderation. Public responses omit the contributor and moderation data
+- Exact duplicates are detected using normalized question text; candidate questions containing likely emails, phone numbers, or URLs are flagged for additional review
+- Contributors must remove identifying and confidential details. Pattern checks are advisory only; moderators must review before publishing. No paid AI or automated AI moderation is used
+- Moderators are restricted to an explicit server-side email allowlist. Submissions are rate-limited; account deletion removes that account's contributions
 
 ### 7. Contacts and networking
 
@@ -181,6 +198,16 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 - Response rate shown per resume version
 
 * **Resume library:** each version has a target role, skills focus, a "preferred" marker and a usage count; the resume field on a job is a dropdown you can also type into
+
+**Resume & JD Studio (Phases 1–3 only)**
+
+- Accept resume text by paste or local PDF, DOCX, TXT, or Markdown upload (maximum 5 MB); parse files in the browser and do not persist input by default
+- Accept a pasted job description, a link, or both. The app does not fetch job links; link-only analysis must say page content is unverified
+- Generate structured prompts from `Prompt_Resume_JD.md` for Phase 1 resume review, Phase 2 single consolidated missing-facts template, and Phase 3 JD analysis/gap table
+- Let the user copy a prompt to an external tool they choose and paste the response back. No provider API call, OAuth, key collection, or automatic sending occurs
+- Clearly warn that copying sends resume/JD content to the user's chosen external provider; the user decides whether the provider's privacy and billing terms are acceptable
+- Provide synthetic sample data and visibly label sample responses as illustrative
+- Phase 4 resume rewriting and Phase 5 PDF/DOCX export are excluded from this delivery pending future approval and an AI/cost decision
 
 ### 9. Offers
 
@@ -208,12 +235,9 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 - **Ask your tracker:** chat in plain language, e.g. "Which applications need a follow-up?" or "How many fintech roles did I apply to?"
 - Per-user daily AI usage limit to control cost; AI output always shown as a draft, never sent automatically
 
-**How AI would be paid for (decide before building Phase 4).** The AI is paid by whichever account's API key the app uses; Vercel and n8n supply no free AI on their own.
+**Current implementation boundary:** no direct model integration, provider OAuth, MCP server, or user API-key storage is implemented. The Resume & JD Studio's manual prompt copy/paste path is the only AI-assisted workflow in the current release; it makes no application-owned model calls and requires user action before data leaves the page.
 
-- **Users bring their own key** (Claude or OpenAI) in Settings → AI: costs you nothing; AI buttons stay hidden for users without a key
-- **Your key via Vercel AI Gateway** with a daily limit per user and a monthly spend cap: works for everyone, billed to you
-- **Mix:** a small free daily allowance on your key, unlimited with the user's own key
-- First use of any AI feature shows a one-time notice: your resume and the job description are sent to the AI provider; AI can be switched off in Settings
+**Phase 4 proposal, not approved for implementation:** evaluate user-owned API keys, provider-supported OAuth, and an optional Job Tracker MCP server separately. Do not treat ChatGPT/Claude subscriptions as API access or promise zero cost based on free quotas. See `AI_Integration_Recommendation.md`; implementation requires owner approval, provider terms review, explicit privacy consent, secret-handling design, and cost/abuse limits.
 
 ### 12. Settings and privacy
 
@@ -284,6 +308,21 @@ Each row is a pass/fail test. Date-based reminders (follow-ups, deadlines) fire 
 | E1 | Job detail panel open | Company is cleared and Save pressed | Save is blocked with "Company is required"; nothing changes |
 | C1 | A job applied 7 days ago, resume "SDE\_Resume\_v3", with a link | The board loads | Card shows the resume tag, "Applied 7 d ago", a link icon opening the posting in a new tab, and a left border in its stage colour |
 | X1 | A job on the board | Delete is confirmed | Job disappears; Undo within 5 s brings it back unchanged |
+| RS1 | A user selects PDF, DOCX, TXT, or Markdown resume ≤ 5 MB | The user chooses a file | Text is extracted in-browser; no resume file or text is sent to Job Tracker APIs or persisted |
+| RS2 | A user enters resume text and a JD | They create a Phase 1 prompt | The prompt includes the source text, contradiction checks, and anti-invention instructions |
+| RS3 | Phase 1 response is present | The user advances | Phase 2 produces one consolidated missing-facts template; no serial question loop is started |
+| RS4 | Phase 2 answers and JD text or a link are present | The user creates a Phase 3 prompt | It requests role type, must-have/nice-to-have, exact keywords, and a match/gap table; link-only content is marked unverified |
+| RS5 | No provider is configured | A user runs the Studio | No external AI network call occurs; the user explicitly copies prompts and pastes responses |
+| IQ1 | An interview round exists | The user records a question | Category, question, answer, difficulty, feedback, and preparation notes save to that user's private round |
+| IQ2 | A question has been recorded | The owner edits or deletes it | Only the owner's local/cloud interview record changes; undo is offered for deletion |
+| IQ3 | A personal question exists | The owner opens the Question Bank | The question is visible only in the owner's private list and is not copied to the shared bank |
+| QB1 | A user chooses one personal question and confirms anonymous sharing | The contribution is submitted | Only question, category, and optional difficulty are submitted; answer, notes, employer, role, interviewer, and display identity are excluded |
+| QB2 | A contribution is submitted | Before a moderator approves it | It remains pending and is invisible to public bank reads |
+| QB3 | An equivalent normalized question already exists | A duplicate is submitted | No second row is created and the user receives a duplicate/in-review response |
+| QB4 | A question contains an email, phone pattern, or URL | It is submitted | It is flagged for moderator review and is never published automatically |
+| QB5 | A non-moderator requests the moderation API | They try to read or change the queue | The API returns 401/403/503 and does not reveal pending contributions |
+| QB6 | A moderator approves a safe pending question | Public bank data is fetched | The question appears without submitter identity, answer, private notes, or moderation metadata |
+| QB7 | A user deletes their account | Contributions exist | The user's contribution records are removed by cascade; public copies are removed too |
 
 ## Application lifecycle
 
@@ -305,7 +344,9 @@ The free Vercel plan runs scheduled jobs only once a day ([Vercel docs](https://
 | Auth | Auth.js (Google sign-in + email magic link) | Google sign-in matches Gmail users |
 | Files | Vercel Blob | Resume and cover letter uploads |
 | Email | Resend | v1 sends from your Gmail with an app password (free); Resend with an own domain in Phase 4 |
-| AI | Claude API | Phase 4 only; not used in v1 |
+| Resume/JD processing | Browser-only file extraction + prompt builder | No server upload, API key, or in-app model call; user chooses whether to copy prompts to an external tool |
+| Shared Question Bank | Prisma/Postgres, approved-only public reads | User submissions require sign-in, explicit consent, deterministic duplicate checks, rate limits, and human moderation |
+| AI integration | None in Phases 1–3 | Direct OAuth/API/MCP integrations are deferred for owner approval; no assumption of subscription API entitlements |
 | Scheduling | Vercel Cron (daily) + GitHub Actions (every 15 min) | Works on the free Vercel plan |
 | Extension | Chrome Manifest V3: content script, chrome.alarms, chrome.notifications | Save jobs from any site; pop-up alerts |
 | Local data | IndexedDB via Dexie | Guest mode, instant UI, offline use |
@@ -332,6 +373,8 @@ Next.js route handlers return JSON. Every route needs the user's session or exte
 | Applications | `GET/POST /api/applications`, `GET/PATCH/DELETE /api/applications/:id`, `POST /api/applications/import`, `GET /api/applications/export` |
 | Job capture | `POST /api/jobs/parse-url`, `POST /api/jobs/save` (extension) |
 | Interviews, contacts, tasks, offers | `GET/POST /api/<area>`, `PATCH/DELETE /api/<area>/:id` |
+| Question Bank | `GET /api/question-bank` returns approved, anonymous questions only; `POST /api/question-bank` submits a consented contribution for moderation |
+| Question moderation | `GET/POST /api/question-bank/moderation`, moderator email allowlist only; approve, reject, or remove |
 | Documents | `POST /api/documents` (upload), `GET /api/documents/:id/download` (short-lived signed link) |
 | Reminders | `GET /api/reminders?status=due`, `PATCH /api/reminders/:id` (done, snooze) |
 | Insights | `GET /api/insights?from=&to=` |
@@ -357,7 +400,7 @@ The app always reads and writes a local copy first, so it is fast and works offl
 
 ## Data model
 
-Twenty-one tables in Postgres (mirrored in the browser's IndexedDB), all times in UTC. Every row carries `userId`, and every query is scoped to the signed-in user.
+Cloud records are user-scoped in Postgres and mirrored in IndexedDB for local-first use. Shared approved questions are a separate public-read resource; personal data never joins that public payload.
 
 | Table | Key fields | Links to |
 | --- | --- | --- |
@@ -366,7 +409,9 @@ Twenty-one tables in Postgres (mirrored in the browser's IndexedDB), all times i
 | Application | companyId, role, url, locationType, city, source, deadline, appliedAt, stageId, priority, salaryMin/Max, expectedCtc, offeredCtc, noticePeriod, referral, tags\[\], notes, nextAction, archivedAt | User, Company, StageConfig, Document, Contact |
 | StageConfig | name, order, kind (active / won / closed), colour; seeded with the 9 default stages | User |
 | StageEvent | applicationId, fromStageId, toStageId, changedAt | Application |
-| Interview | applicationId, round, type, startsAt, mode, link, interviewer, notes, questions, selfRating, outcome | Application |
+| Interview | applicationId, round, startsAt, mode, interviewer, notes, selfRating, outcome, nextRound, questions[] | Application |
+| InterviewQuestion (private nested value) | id, category, question, answer, difficulty, feedback, prepNotes, askedAt | Interview |
+| InterviewQuestionContribution | question, category, difficulty, normalizedHash, status, flaggedForReview, submittedById, submittedAt, moderatedAt, moderatedBy | User (internal only) |
 | Contact | companyId, name, role, email, linkedinUrl, howMet, lastContactedAt, referralStatus | User, Company, Application |
 | Document | kind (resume / cover letter), label, blobPath (private), size, uploadedAt | User, Application |
 | Task | applicationId?, title, dueAt, doneAt | User, Application |
@@ -381,7 +426,7 @@ Twenty-one tables in Postgres (mirrored in the browser's IndexedDB), all times i
 | CronRun | job, startedAt, finishedAt, processed, errors (heartbeat for monitoring) | none |
 | AiRun (Phase 4) | feature, inputHash, output, tokens, createdAt | User, Application |
 
-**Added after the competitor review:** Application gains `employmentType`, `salaryText`, `isSample`, `sortOrder`, `lastActivityAt`; Interview gains `result`, `feedback`, `nextRound`; Company gains `industry`, `location`, `links`; Document gains `targetRole`, `skillsFocus`, `preferred`; new **Goal** table (`title`, `target`, `progress`, `done`) and **ActivityEvent** table (`applicationId`, `kind`, `detail`, `at`) for the timeline. Every table also carries `updatedAt` and `deleted` for sync.
+**Added after the competitor review:** Application gains `employmentType`, `salaryText`, `isSample`, `sortOrder`, `lastActivityAt`; Interview gains `result`, `feedback`, `nextRound`, and private nested question records; Company gains `industry`, `location`, `links`; Document gains `targetRole`, `skillsFocus`, `preferred`; new **Goal** table (`title`, `target`, `progress`, `done`) and **ActivityEvent** table (`applicationId`, `kind`, `detail`, `at`) for the timeline. Interview questions sync only as part of the owning user's Interview data. `InterviewQuestionContribution` is separate and never exposes submitter identity or private answers. Every synced record carries `updatedAt` and `deleted`.
 
 ## Screens
 
@@ -405,6 +450,9 @@ Badges show the next reminder on each card: red for deadlines, orange for follow
 | Board / Table / Calendar | One data set, three views; filters and saved views |
 | Application detail | Side panel: fields, stage history timeline, reminders, interviews, documents, contacts, notes |
 | Interviews, Contacts, Documents, Offers | List plus detail for each |
+| Resume & JD Studio | Local PDF/DOCX/TXT/Markdown extraction, paste/link input, phases 1–3 prompt generation, external-response paste-back, synthetic demo, privacy notice |
+| Interview tracker | Round management plus private per-question answer, difficulty, feedback and prep fields |
+| Interview Question Bank | Private question search, approved anonymous shared questions, explicit contribution flow and moderator-only review queue |
 | Insights | Funnel, results by source and resume, weekly progress, heatmap |
 | Settings | Profile, reminders and quiet hours, notifications, Connected access, import/export, delete account |
 | Extension pop-up | Connect, Save job, already-saved status, due alerts |
@@ -419,7 +467,10 @@ Every list has an empty state that says what to do next, e.g. "No jobs yet: add 
 | --- | --- |
 | Security | Every API route checks the session or extension key; data scoped by userId; cron routes need a secret; per-user rate limits |
 | Privacy | No data shared or sold; full export and account deletion; analytics carry no application content |
-| Files | Resumes stored privately, opened only through short-lived signed links; PDF or DOCX only, 5 MB maximum |
+| Files | Resume Studio parses PDF/DOCX/TXT/Markdown locally in the browser, up to 5 MB, and does not persist it. Resume library documents remain private and use short-lived signed links |
+| Question privacy | Interview questions/answers are private by default. Shared contributions are opt-in, anonymous in public views, pending moderation, and never contain personal answers or notes |
+| Shared-bank safety | Exact normalized duplicate detection; per-user submission limits; PII heuristics; manual moderation; no automatic publication; no AI moderation |
+| AI privacy and cost | No app-owned AI calls, provider keys, or AI spend in Phases 1–3. Copying a prompt is a user action and warns that external providers receive the selected content |
 | Performance | Pages load in under 2 s on 4G; board handles 1,000+ applications |
 | Mobile | Fully responsive; installable as a PWA on phones |
 | Accessibility | Keyboard navigation for the board and table; WCAG AA contrast in light and dark mode |
@@ -431,13 +482,14 @@ Every list has an empty state that says what to do next, e.g. "No jobs yet: add 
 
 ## Testing and QA plan
 
-Every pull request runs automated tests and gets its own preview site and database copy before anything reaches production.
+Every pull request runs lint, type checking, unit tests, API/security checks, and Playwright end-to-end tests in GitHub Actions. Playwright HTML reports and traces are uploaded as workflow artifacts. Production database credentials are not used in CI.
 
-- **Unit tests (Vitest):** reminder scheduling, timezone and quiet-hour maths, CSV parsing, validation, each job-site reader against a saved sample page
-- **Integration tests:** every API route against a test database, including the data-isolation test (S1) on each route
-- **End-to-end tests (Playwright):** sign up → add job → move stages → reminder fires → delete account; extension flows in Chrome
-- **Pipeline:** GitHub Actions runs lint, type check and tests on every pull request; Vercel builds a preview with its own Neon database branch; merging to main deploys to production
-- **Quality bars:** all acceptance criteria pass; axe accessibility check has no serious issues; Lighthouse mobile performance score 90+
+- **Unit tests (Vitest):** reminder scheduling, timezone and quiet-hour maths, CSV parsing, application validation, resume prompt phases/file boundaries, question validation, PII flags, normalized duplicate hashing, and saved job-site reader fixtures
+- **API/security tests:** auth-required routes fail closed, user-owned record isolation, only approved question fields are public, moderation allowlist checks, consent requirement, duplicate conflict, rate limits, payload limits, and no private question answer/notes in a share request
+- **End-to-end tests (Playwright + TypeScript):** existing tracker flows, search/import/export, reminders/settings/offline, resume upload/paste and Phase 1–3 external prompt/paste-back workflow, interview round/question CRUD, private bank, explicit anonymous submission, moderator states where credentials are provided
+- **Boundary/negative tests:** empty/unsupported/oversize files, missing JD link/text, malformed external response, unsupported categories, too-short/too-long questions, missing consent, unapproved contributions, unauthorized moderation, and prompt/source injection
+- **Pipeline:** `.github/workflows/jobtracker-ci.yml` runs on pushes and pull requests touching JobTracker. It installs Chromium, runs lint/typecheck/unit/e2e, and uploads reports. The current workflow has no database integration job; authenticated real-database checks require a separately configured isolated test database and moderator test account
+- **Quality bars:** all acceptance criteria pass; no serious axe accessibility findings; responsive mobile check; no app-initiated AI network call in Phase 1–3 paths
 - **Manual check** of each milestone against the test matrix
 
 | Dimension | Covered |
@@ -462,21 +514,21 @@ Every pull request runs automated tests and gets its own preview site and databa
 
 ## Delivery plan
 
-Four build milestones for v1, then the proposed AI phase. Each milestone ends with a working preview on Vercel.
+The existing v1 milestones remain the delivery structure. This change completes the Resume & JD Studio Phases 1–3, adds private interview-question tracking and the moderated shared bank, and adds CI automation. The proposed AI Phase 4 is deferred and is not part of this delivery.
 
 1. **Foundation:** Next.js app, database, sign-in, onboarding, settings
 2. **Tracker:** Kanban, table and calendar views; fields, stage history, import/export, Today view, tasks
 3. **Reminders:** reminder engine, Gmail emails, daily digest, in-app bell; Chrome extension (save job + pop-ups)
-4. **Depth + insights:** interviews, contacts, documents, offers, insights dashboard
-5. **AI:** proposed Phase 4, built once AI billing is chosen (module 11)
+4. **Depth + insights:** interviews and question records, contacts, documents, offers, insights dashboard, Resume & JD Studio Phases 1–3, and Question Bank
+5. **AI:** proposed Phase 4; do not build until the owner approves a provider/cost/security design
 
 **Deployment steps**
 
 1. Push the code to a GitHub repository
 2. Import the repo into Vercel as a new project
 3. Add a Postgres database (Neon via Vercel Marketplace) and Vercel Blob storage
-4. Set environment variables: `DATABASE_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `RESEND_API_KEY` (Phase 4), `ANTHROPIC_API_KEY` (Phase 4 only), `BLOB_READ_WRITE_TOKEN`, VAPID\_PUBLIC\_KEY, VAPID\_PRIVATE\_KEY, EMAIL\_FROM, GMAIL\_USER, GMAIL\_APP\_PASSWORD, NEXT\_PUBLIC\_APP\_URL, SENTRY\_DSN, NEXT\_PUBLIC\_POSTHOG\_KEY, `CRON_SECRET`
-5. Add a GitHub Actions workflow that calls the reminder endpoint every 15 minutes
+4. Set only the environment variables needed for the enabled features: `DATABASE_URL`, `AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `QUESTION_BANK_MODERATOR_EMAILS`, applicable email/storage/notification variables, and `CRON_SECRET`. Do not configure a model-provider key; no AI integration is implemented.
+5. The JobTracker CI workflow runs automated validation. Configure any production reminder schedule separately with its own secret after deployment; do not mix it with CI.
 6. Publish the Chrome extension as a free zip on GitHub releases, installed with Load unpacked
 
 ## Open questions for you

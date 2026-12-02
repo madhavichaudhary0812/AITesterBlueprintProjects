@@ -28,19 +28,20 @@ model User {
   /// Local date (YYYY-MM-DD) of the last daily digest sent.
   lastDigestDate String?
 
-  accounts       Account[]
-  sessions       Session[]
-  applications   Application[]
-  stageEvents    StageEvent[]
-  activityEvents ActivityEvent[]
-  interviews     Interview[]
-  contacts       Contact[]
-  offers         Offer[]
-  documents      Document[]
-  tasks          Task[]
-  goals          Goal[]
-  reminders      Reminder[]
-  consents       ConsentRecord[]
+  accounts              Account[]
+  sessions              Session[]
+  applications          Application[]
+  stageEvents           StageEvent[]
+  activityEvents        ActivityEvent[]
+  interviews            Interview[]
+  contacts              Contact[]
+  offers                Offer[]
+  documents             Document[]
+  tasks                 Task[]
+  goals                 Goal[]
+  reminders             Reminder[]
+  consents              ConsentRecord[]
+  questionContributions InterviewQuestionContribution[]
 }
 
 model Account {
@@ -199,22 +200,22 @@ model Goal {
 /// Reminder state lives in `data`; the columns below are what the server engine queries and the
 /// email delivery state, which only the server writes (sending → sent, or failed after 3 retries).
 model Reminder {
-  userId        String
-  id            String
-  data          Json
-  updatedAt     DateTime
-  deleted       Boolean   @default(false)
-  syncedAt      DateTime  @default(now()) @updatedAt
-  type          String
-  status        String
-  dueAt         DateTime
-  emailStatus   String?
-  emailAttempts Int       @default(0)
-  emailSentAt   DateTime?
+  userId         String
+  id             String
+  data           Json
+  updatedAt      DateTime
+  deleted        Boolean   @default(false)
+  syncedAt       DateTime  @default(now()) @updatedAt
+  type           String
+  status         String
+  dueAt          DateTime
+  emailStatus    String?
+  emailAttempts  Int       @default(0)
+  emailSentAt    DateTime?
   /// When a cron run claimed this reminder for sending; a claim older than 10 minutes is retried.
   emailClaimedAt DateTime?
-  lastError     String?
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastError      String?
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, id])
   @@index([userId, syncedAt])
@@ -253,4 +254,23 @@ model RateLimit {
   key         String   @id
   windowStart DateTime
   count       Int
+}
+
+/// Voluntary interview-question submissions. Public responses expose approved question fields only,
+/// never the submitter or moderation metadata.
+model InterviewQuestionContribution {
+  id               String    @id @default(cuid())
+  question         String    @db.VarChar(1500)
+  category         String
+  difficulty       String?
+  normalizedHash   String    @unique
+  status           String    @default("pending")
+  flaggedForReview Boolean   @default(false)
+  submittedById    String
+  submittedAt      DateTime  @default(now())
+  moderatedAt      DateTime?
+  moderatedBy      String?
+  submittedBy      User      @relation(fields: [submittedById], references: [id], onDelete: Cascade)
+
+  @@index([status, submittedAt])
 }

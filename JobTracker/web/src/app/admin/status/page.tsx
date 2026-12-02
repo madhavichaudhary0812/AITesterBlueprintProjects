@@ -4,6 +4,10 @@ import { prisma } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 
+function minutesSince(startedAt: Date): number {
+  return Math.round((Date.now() - startedAt.getTime()) / 60000);
+}
+
 /** Admin status page: last reminder run, failed sends, recent errors; red if no run for 45 minutes (PRD "Monitoring"). */
 export default async function AdminStatus() {
   if (!features.auth) return <Msg title="Admin status" text="Sign-in and the database are not set up on this server." />;
@@ -18,7 +22,7 @@ export default async function AdminStatus() {
     db.user.count(),
   ]);
   const last = runs[0];
-  const minutes = last ? Math.round((Date.now() - last.startedAt.getTime()) / 60000) : null;
+  const minutes = last ? minutesSince(last.startedAt) : null;
   const healthy = minutes !== null && minutes <= 45;
 
   return (

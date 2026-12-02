@@ -224,3 +224,76 @@ h3 { font-size: 18px; }
 @media (prefers-reduced-motion: reduce) {
   .toast, .sw::after, .drawer { transition: none; }
 }
+
+@layer components {
+  .resume-studio { display: grid; gap: 18px; }
+  .resume-head { margin-bottom: 0; }
+  .resume-privacy { border: 1px solid var(--blu); border-radius: 12px; padding: 12px 16px; background: color-mix(in srgb, var(--blu) 8%, var(--panel)); color: var(--ink); font-size: 13.5px; }
+  .resume-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .resume-steps li { min-height: 62px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; color: var(--mut); background: var(--panel); }
+  .resume-steps li > span { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--soft); font-weight: 800; }
+  .resume-steps li.current { border-color: var(--mag); color: var(--ink); }
+  .resume-steps li.current > span, .resume-steps li.complete > span { background: var(--mag); color: var(--on); }
+  .resume-steps small { display: block; color: var(--mut); font-size: 12px; }
+  .resume-input-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .resume-card { display: grid; gap: 12px; }
+  .resume-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .resume-card-head h2 { margin: 0 0 2px; }
+  .resume-card textarea { resize: vertical; min-height: 160px; }
+  .resume-upload { display: inline-flex; width: fit-content; position: relative; overflow: hidden; min-height: 42px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; color: var(--ink); background: var(--soft); cursor: pointer; }
+  .resume-upload:hover { border-color: var(--mut); }
+  .resume-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 100%; }
+  .resume-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .resume-message { padding: 10px 14px; border: 1px solid var(--amb); border-radius: 10px; background: color-mix(in srgb, var(--amb) 8%, var(--panel)); margin: 0; }
+  .resume-workflow-card { display: grid; gap: 14px; }
+  .resume-workflow-card h2 { margin: 6px 0 2px; }
+  .resume-prompt { min-height: 280px !important; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .resume-external-links { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .resume-external-links a { color: var(--blu); font-weight: 700; text-underline-offset: 3px; }
+  .resume-response { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .resume-response textarea { resize: vertical; }
+  .resume-phase4-note { margin: 0; padding: 12px 14px; border: 1px solid var(--amb); border-radius: 10px; background: color-mix(in srgb, var(--amb) 8%, var(--panel)); }
+}
+
+@media (max-width: 760px) {
+  .resume-input-grid { grid-template-columns: 1fr; }
+  .resume-steps { grid-template-columns: 1fr; }
+}
+
+@layer components {
+  .question-bank { display: grid; gap: 18px; }
+  .question-bank-section { display: grid; gap: 14px; }
+  .question-list { list-style: none; padding: 0; margin: 0; }
+  .question-item { display: grid; gap: 9px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .question-item:first-child { border-top: 0; }
+  .question-item p { margin: 0; overflow-wrap: anywhere; }
+  .question-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .question-consent { display: flex; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; }
+  .question-consent input { width: 20px; min-height: 20px; height: 20px; margin: 2px 0 0; padding: 0; flex: none; }
+  .question-share-form { display: grid; gap: 14px; }
+}
+
+@layer components {
+  .interview-page { display: grid; gap: 18px; }
+  .interview-add { max-width: 1000px; }
+  .interview-add h2 { margin-bottom: 14px; }
+  .interview-round-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .interview-full { grid-column: 1 / -1; }
+  .interview-list-head { display: flex; align-items: center; gap: 10px; }
+  .interview-list-head h2 { margin: 0; }
+  .interview-list { display: grid; gap: 16px; }
+  .interview-round { display: grid; gap: 14px; }
+  .interview-round-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .interview-round-head h3 { margin-top: 7px; }
+  .interview-question-list { list-style: none; margin: 0; padding: 0; }
+  .interview-question-list li { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .interview-question-list p { margin: 0; overflow-wrap: anywhere; }
+  .interview-question-form { display: grid; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .interview-question-form h3 { margin: 0; }
+}
+
+@media (max-width: 760px) {
+  .interview-round-form { grid-template-columns: 1fr; }
+  .interview-full { grid-column: auto; }
+  .interview-round-head { flex-direction: column; }
+}

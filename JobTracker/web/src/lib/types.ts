@@ -85,6 +85,40 @@ export interface Interview extends SyncFields {
   selfRating?: number;
   result?: string;
   nextRound?: string;
+  questions?: InterviewQuestion[];
+}
+
+export const INTERVIEW_QUESTION_CATEGORIES = [
+  "HR",
+  "Programming/Coding",
+  "Technical",
+  "System Design",
+  "Managerial",
+  "Behavioural",
+  "Final",
+  "Other",
+] as const;
+export type InterviewQuestionCategory = (typeof INTERVIEW_QUESTION_CATEGORIES)[number];
+export type InterviewQuestionDifficulty = "Easy" | "Medium" | "Hard";
+
+/** Personal interview notes sync as part of the private Interview record; never shared by default. */
+export interface InterviewQuestion {
+  id: string;
+  category: InterviewQuestionCategory;
+  question: string;
+  answer: string;
+  difficulty?: InterviewQuestionDifficulty;
+  feedback?: string;
+  prepNotes?: string;
+  askedAt?: string;
+}
+
+export interface SharedInterviewQuestion {
+  id: string;
+  category: InterviewQuestionCategory;
+  question: string;
+  difficulty?: InterviewQuestionDifficulty;
+  submittedAt: string;
 }
 
 export interface Contact extends SyncFields {

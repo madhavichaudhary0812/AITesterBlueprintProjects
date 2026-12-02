@@ -31,12 +31,18 @@ You are an expert in Next.js (App Router), TypeScript, Tailwind CSS, Vercel, Pos
   7. Hardening: full test suite, accessibility pass, Lighthouse, deployment guide.
 - [Critical] Guest mode is the default: no sign-up needed, all data in the browser (IndexedDB), works offline. Google sign-in is optional; on first sign-in show a preview ("Found 18 applications in this browser. Add them to your account?") and merge with no duplicates (match by ID).
 - [Critical] Every API route checks the session or extension key and reads or writes only that user's rows.
+- [Critical] Interview questions, answers, feedback, and preparation notes are private to the owner by default. A separate, explicit action can submit only the question, category, and optional difficulty for anonymous human moderation; never submit answers or employer/interviewer metadata.
+- [Critical] The Interview Question Bank publishes approved questions only. Contributions are rate-limited, exact duplicates are rejected, identifying patterns are flagged, and a moderator allowlist is required for approval.
+- [Mandatory] Add the Resume & JD Studio using the supplied `Prompt_Resume_JD.md` through its review, missing-facts, and JD-analysis stages only. Parse PDF/DOCX/TXT/Markdown files locally in the browser, allow paste input, accept JD text and a reference link, and do not persist or upload raw resume content.
+- [Mandatory] The Studio is a manual external-prompt workflow in this release: show the prompt, warn before copying sensitive content to an external provider, and accept a pasted response. Do not call AI APIs, store AI keys, or automatically send content.
+- [Critical] Phase 4 AI integrations and Phase 5 final resume file generation are out of scope until the owner approves a researched provider/cost/security proposal.
 - [Critical] Reminders are sent exactly once (database lock + reminder ID as idempotency key), never during quiet hours (default 22:00–08:00), and at most 30 minutes late.
 - [Critical] Store all times in UTC; display them in the user's IANA timezone (default `Asia/Kolkata`).
 - [Mandatory] Use exactly the stack in Context. Use only free plans.
 - [Mandatory] Match the attached `index.html` prototype and the design tokens in Example.
 - [Mandatory] Every list has an empty state with "Add your first job" and "Load sample data". Every destructive action has a 5-second Undo or an in-app confirm dialog.
 - [Mandatory] Write Vitest unit tests and Playwright end-to-end tests for every acceptance criterion touched by the milestone.
+- [Mandatory] GitHub Actions runs lint, type-check, unit tests, API/security tests, and Playwright E2E tests; upload the Playwright report and traces.
 - [Mandatory] Use TypeScript strict mode; no `any`.
 - [Output] Full contents of every new or changed file, with its path.
 - [Don't] Add any paid service, paid plan or fee. Paid items go in the "Phase 4 – proposed" list only.
