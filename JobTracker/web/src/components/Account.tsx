@@ -218,7 +218,10 @@ export function AccountProvider({ children }: { children: ReactNode }) {
                 />
               </label>
               {signInError && <p role="alert" className="hint">{signInError}</p>}
-              <div style={{ display: "flex", justifyContent: "end", marginTop: 12 }}>
+              <div style={{ display: "flex", justifyContent: "end", gap: 8, marginTop: 12 }}>
+                <button type="button" className="btn" onClick={() => setSignInOpen(false)} disabled={sendingSignInLink}>
+                  Cancel
+                </button>
                 <button type="submit" className="btn pri" disabled={sendingSignInLink}>
                   {sendingSignInLink ? "Sending…" : "Email me a sign-in link"}
                 </button>

@@ -54,6 +54,21 @@ test("email sign-in stays disabled when server configuration is incomplete", asy
   await expect(signInButton).toHaveAttribute("title", "Email sign-in isn’t set up on this server yet");
 });
 
+test("canceling the sign-in prompt returns to guest mode", async ({ page }) => {
+  await page.route("**/api/config", (route) => route.fulfill({ json: { auth: true, email: true } }));
+  await page.route("**/api/account", (route) => route.fulfill({ status: 401, json: { error: "Sign in required" } }));
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Sign in or create account" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Sign in or create an account" });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).not.toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Hello Guest" })).toBeVisible();
+});
+
 test("signed-in users complete their profile and see their first name on Today", async ({ page }) => {
   let signedIn = false;
   let profile: {
