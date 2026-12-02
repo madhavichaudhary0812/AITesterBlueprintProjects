@@ -27,6 +27,9 @@ test("L1: pasting a Greenhouse, Naukri or Lever link fills the source with its i
 });
 
 test("Add job saves, then the same company + role shows the duplicate warning", async ({ page }) => {
+  await page.route("**/api/account", (route) =>
+    route.fulfill({ status: 401, json: { error: "Sign in required" } }),
+  );
   await page.goto("/");
   await page.locator("//button[@id='addBtn']").click();
   await page.locator("//input[@id='fCo']").fill("Acme");
