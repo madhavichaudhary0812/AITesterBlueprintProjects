@@ -4,6 +4,7 @@ import { signIn as authSignIn, signOut as authSignOut } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { db, recordTables } from "@/lib/db";
+import { clearPreviousAccountData } from "@/lib/account-data";
 import { getMeta, installSyncHooks, setMeta, syncOnce } from "@/lib/sync";
 import { Modal } from "./Modal";
 import { ProfileEditor } from "./ProfileEditor";
@@ -137,11 +138,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       }
       try {
         if (synced) {
-          const tables = [...recordTables(db), db.prefs, db.tombstones];
-          await db.transaction("rw", tables, async () => {
-            await Promise.all(tables.map((table) => table.clear()));
-            await db.meta.bulkDelete(["lastPushedAt", "lastPulledAt", "lastSyncAt"]);
-          });
+          await clearPreviousAccountData(db);
         } else {
           const tables = [...recordTables(db), db.prefs];
           const count = (await Promise.all(tables.map((table) => table.count()))).reduce((sum, value) => sum + value, 0);
