@@ -244,6 +244,12 @@ h3 { font-size: 18px; }
   .resume-upload:hover { border-color: var(--mut); }
   .resume-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 100%; }
   .resume-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .resume-ai-status { min-height: 24px; }
+  .resume-ai-status p { margin: 0; }
+  .resume-ai-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .resume-studio dialog[open] { display: grid; gap: 14px; }
+  .resume-studio dialog h2, .resume-studio dialog p { margin-top: 0; }
+  .resume-studio dialog .modal-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
   .resume-message { padding: 10px 14px; border: 1px solid var(--amb); border-radius: 10px; background: color-mix(in srgb, var(--amb) 8%, var(--panel)); margin: 0; }
   .resume-workflow-card { display: grid; gap: 14px; }
   .resume-workflow-card h2 { margin: 6px 0 2px; }

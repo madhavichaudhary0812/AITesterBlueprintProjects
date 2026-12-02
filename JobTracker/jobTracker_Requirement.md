@@ -2,7 +2,7 @@
 
 Dec 1, 2026 · @Madhavi Chaudhary
 
-Job Tracker By Madhavi is a public web app on Vercel, plus a Chrome extension, that tracks every application end to end. Anyone can start without an account; optional passwordless email sign-in adds private cloud sync and Gmail reminders. v1 ships all three phases with no AI cost; AI features are a proposed Phase 4.
+Job Tracker By Madhavi is a public web app on Vercel, plus a Chrome extension, that tracks every application end to end. Anyone can start without an account; optional passwordless email sign-in adds private cloud sync and Gmail reminders. Resume Studio optionally uses a narrowly scoped Cloudflare Workers AI free-tier integration after explicit consent; broader AI features remain proposed.
 
 ## Problem, users and success
 
@@ -33,19 +33,19 @@ Job Tracker By Madhavi is a public web app on Vercel, plus a Chrome extension, t
 | Reminders | Email to the user's Gmail inbox, Chrome extension pop-ups, in-app bell |
 | Audience | Anyone: open sign-up, every user's data private to them |
 | v1 scope | Phase 1 (tracker) + Phase 2 (insights) + Phase 3 (interviews, contacts, offers, Today view) |
-| AI | Not in v1, because there are no AI credits to spend. Proposed as Phase 4 (module 11) |
+| AI | Owner-approved Cloudflare Workers AI analysis for Resume Studio Phases 1–3 only; broader AI assistant remains proposed |
 | Name | Job Tracker By Madhavi |
 | Domain | None for now: the app runs on the free vercel.app address. Reminder and sign-in emails use the owner's Gmail app password for low-volume testing (personal Gmail has sending limits) |
 | Scale | Free, non-commercial, under 500 users in the first 3 months; free plans of Vercel, Neon and Resend/Gmail |
-| Cost rule | Phases 1–3 (v1) use only free tools and free plans. Anything that needs a fee or a paid plan moves to proposed Phase 4 |
+| Cost rule | Use free plans only. Cloudflare AI is enabled only on Workers Free if zero spend is required; the app's request caps do not guarantee a neuron total and Cloudflare's paid plan can bill over the free allocation |
 | Legal pages | Privacy policy and terms issued by Job Tracker By Madhavi; each user agrees in their own name at sign-up |
 | Admin alerts | No alert email. An admin status page shows the last reminder run, failed sends and recent errors |
 | Accounts | Guest first: no sign-up, data stays in the browser and works offline. Optional passwordless email sign-in creates a private account on first verified link and enables cloud sync (decided 2 Dec) |
 | Stack vs a simple localhost tracker | Keep Next.js + Dexie (IndexedDB) + optional cloud, not Vite-only with no backend: the backend is what makes Gmail reminders, cross-device sync and alerts while the app is closed possible. Guests still get the same 100% local, no-login experience (decided 2 Dec) |
-| Resume/JD workflow | Implement source review, one consolidated fact-gathering round, and JD analysis without an in-app model call. User copies prompts to a provider they choose and pastes results back. No tailored rewrite or export until separately approved |
+| Resume/JD workflow | Keep the manual prompt-copy/paste workflow; optionally call Cloudflare Workers AI for Phases 1–3 after user confirmation on every request. No tailored rewrite or export |
 | Interview questions | Personal questions, answers, difficulty, feedback, and preparation notes are private by default and stored with each user's interview round |
 | Shared Question Bank | Sharing is optional and anonymous to the public. Only a selected question, category, and optional difficulty are submitted; moderation is required before publication |
-| AI integration | No application-owned AI calls, provider keys, or AI credits in Phases 1–3. User-owned API/OAuth integration remains a proposal awaiting owner approval; account subscriptions are not assumed to include API access |
+| AI integration | Cloudflare token is server-only; requests require sign-in, per-request consent, input/output bounds, and daily app caps. No prompt/result persistence. Other providers, BYOK, OAuth, and MCP are not approved |
 
 ## Feature requirements
 
@@ -65,9 +65,9 @@ Sixteen modules. The table below gives each one a priority and a phase; pass/fai
 | 6 | Interviews | 3 | Should | Whole module |
 | 7 | Contacts and networking | 3 | Should | Whole module |
 | 9 | Offers | 3 | Could | Whole module |
-| 11 | AI assistant | 4 (proposed) | Could | Not in v1 |
+| 11 | Broader AI assistant | 4 (proposed) | Could | Separate from the limited Resume Studio integration |
 | 14 | Goals | 2 | Should | Weekly goal is Must (module 5); the rest Should |
-| 15 | Resume & JD Studio (Phases 1–3 only) | 3 | Must | Local document/text input, review and JD prompts, one fact-gathering pass, and paste-back responses; no in-app AI call |
+| 15 | Resume & JD Studio (Phases 1–3 only) | 3 | Must | Local document/text input, review and JD prompts, one fact-gathering pass, paste-back responses, and optional confirmed Cloudflare analysis |
 | 16 | Interview Question Tracker and shared Question Bank | 3 | Must | Private per-round question records; optional anonymous, rate-limited contributions; human moderation and exact duplicate detection |
 
 If time runs short, v1 launches with every Must item; Should and Could items follow in later releases.
@@ -76,7 +76,7 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 
 | Item | Cost | Free stand-in in v1 |
 | --- | --- | --- |
-| Direct AI integrations (module 11) | Provider API access/usage may be paid and subscriptions do not necessarily include it | Manual prompt copy/paste with user-selected external tools; no application-owned AI usage |
+| Broader AI integrations (module 11) | Provider API access/usage may be paid and subscriptions do not necessarily include it | Manual prompt copy/paste; limited Cloudflare Resume Studio analysis is separately approved and bounded |
 | Chrome Web Store listing | One-time developer fee | Free zip download from GitHub; installed with Chrome's "Load unpacked" (no auto-updates; Developer mode needed) |
 | Own domain + Resend sending | Domain yearly fee | Reminder emails sent from your Gmail with an app password |
 | Higher-volume email delivery | Transactional provider usage or a custom domain may cost money | Passwordless sign-in and reminders use owner's Gmail SMTP for low-volume testing |
@@ -224,7 +224,7 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 
 * Also: success rate (offers ÷ applications), average days since applying, outcome breakdown, results by role type, and interview rate by resume and by source
 
-### 11. AI assistant (proposed Phase 4, not in v1)
+### 11. Broader AI assistant (proposed Phase 4; not included in the approved Resume Studio integration)
 
 - **Job parser:** URL or text → structured fields (module 3)
 - **Resume match:** score 0–100 of resume vs job description, matched and missing keywords, suggested bullet rewrites
@@ -235,9 +235,9 @@ If time runs short, v1 launches with every Must item; Should and Could items fol
 - **Ask your tracker:** chat in plain language, e.g. "Which applications need a follow-up?" or "How many fintech roles did I apply to?"
 - Per-user daily AI usage limit to control cost; AI output always shown as a draft, never sent automatically
 
-**Current implementation boundary:** no direct model integration, provider OAuth, MCP server, or user API-key storage is implemented. The Resume & JD Studio's manual prompt copy/paste path is the only AI-assisted workflow in the current release; it makes no application-owned model calls and requires user action before data leaves the page.
+**Approved limited integration:** Resume & JD Studio may call Cloudflare Workers AI for Phases 1–3 only. Each request requires a signed-in user and explicit confirmation; only phase-relevant input is sent through the server, credentials stay server-side, and source/response text is not logged or persisted. Existing manual prompt copy/paste remains available. The feature is capped at three requests per user and ten total per 24 hours, with bounded input and output.
 
-**Phase 4 proposal, not approved for implementation:** evaluate user-owned API keys, provider-supported OAuth, and an optional Job Tracker MCP server separately. Do not treat ChatGPT/Claude subscriptions as API access or promise zero cost based on free quotas. See `AI_Integration_Recommendation.md`; implementation requires owner approval, provider terms review, explicit privacy consent, secret-handling design, and cost/abuse limits.
+**Still deferred:** broad AI assistant features, resume rewriting/export, user-owned API keys, provider OAuth, and MCP model access. Do not treat ChatGPT/Claude subscriptions as API access or promise zero cost based on request caps. Use Cloudflare Workers Free if zero spend is required; the provider's 10,000-Neuron daily allocation is the final free-tier limit and may change. See `AI_Integration_Recommendation.md`.
 
 ### 12. Settings and privacy
 
@@ -344,9 +344,9 @@ The free Vercel plan runs scheduled jobs only once a day ([Vercel docs](https://
 | Auth | Auth.js passwordless email link | First verified email sign-in creates a distinct user account |
 | Files | Vercel Blob | Resume and cover letter uploads |
 | Email | Nodemailer + Gmail SMTP | Low-volume sign-in and reminders from the owner's Gmail app password; a transactional sender can be evaluated if usage grows |
-| Resume/JD processing | Browser-only file extraction + prompt builder | No server upload, API key, or in-app model call; user chooses whether to copy prompts to an external tool |
+| Resume/JD processing | Browser-only file extraction + prompt builder; optional authenticated Cloudflare Workers AI route | Manual mode stays local; confirmed AI calls use the server-only token, and content is not persisted |
 | Shared Question Bank | Prisma/Postgres, approved-only public reads | User submissions require sign-in, explicit consent, deterministic duplicate checks, rate limits, and human moderation |
-| AI integration | None in Phases 1–3 | Direct OAuth/API/MCP integrations are deferred for owner approval; no assumption of subscription API entitlements |
+| AI integration | Limited Cloudflare Workers AI analysis in Resume Studio Phases 1–3 | Other OAuth/API/MCP integrations are deferred; no assumption of subscription API entitlements |
 | Scheduling | Vercel Cron (daily) + GitHub Actions (every 15 min) | Works on the free Vercel plan |
 | Extension | Chrome Manifest V3: content script, chrome.alarms, chrome.notifications | Save jobs from any site; pop-up alerts |
 | Local data | IndexedDB via Dexie | Guest mode, instant UI, offline use |
@@ -424,7 +424,7 @@ Cloud records are user-scoped in Postgres and mirrored in IndexedDB for local-fi
 | ConsentRecord | type (email, push, extension, gmail.send, calendar, ai), status, grantedAt, revokedAt | User |
 | ExtensionKey | keyHash, createdAt, lastUsedAt, revokedAt | User |
 | CronRun | job, startedAt, finishedAt, processed, errors (heartbeat for monitoring) | none |
-| AiRun (Phase 4) | feature, inputHash, output, tokens, createdAt | User, Application |
+| Resume Studio AI usage counter | Existing `RateLimit` key/window/count only; no prompt, input hash, output, or AI run record |
 
 **Added after the competitor review:** Application gains `employmentType`, `salaryText`, `isSample`, `sortOrder`, `lastActivityAt`; Interview gains `result`, `feedback`, `nextRound`, and private nested question records; Company gains `industry`, `location`, `links`; Document gains `targetRole`, `skillsFocus`, `preferred`; new **Goal** table (`title`, `target`, `progress`, `done`) and **ActivityEvent** table (`applicationId`, `kind`, `detail`, `at`) for the timeline. Interview questions sync only as part of the owning user's Interview data. `InterviewQuestionContribution` is separate and never exposes submitter identity or private answers. Every synced record carries `updatedAt` and `deleted`.
 
@@ -470,11 +470,11 @@ Every list has an empty state that says what to do next, e.g. "No jobs yet: add 
 | Files | Resume Studio parses PDF/DOCX/TXT/Markdown locally in the browser, up to 5 MB, and does not persist it. Resume library documents remain private and use short-lived signed links |
 | Question privacy | Interview questions/answers are private by default. Shared contributions are opt-in, anonymous in public views, pending moderation, and never contain personal answers or notes |
 | Shared-bank safety | Exact normalized duplicate detection; per-user submission limits; PII heuristics; manual moderation; no automatic publication; no AI moderation |
-| AI privacy and cost | No app-owned AI calls, provider keys, or AI spend in Phases 1–3. Copying a prompt is a user action and warns that external providers receive the selected content |
+| AI privacy and cost | Cloudflare receives only phase-relevant text after explicit confirmation; server-only token; no prompt/result logging or persistence; manual mode remains |
 | Performance | Pages load in under 2 s on 4G; board handles 1,000+ applications |
 | Mobile | Fully responsive; installable as a PWA on phones |
 | Accessibility | Keyboard navigation for the board and table; WCAG AA contrast in light and dark mode |
-| Cost control | No paid AI in v1; in Phase 4, daily AI limits per user and a monthly spend cap |
+| Cost control | Three AI requests per user and ten total per 24 hours; Cloudflare Workers Free daily Neuron cap remains authoritative; never enable paid billing when zero cost is required |
 | Reliability | Reminders sent exactly once, at most 30 minutes late; a missed run is caught up on the next |
 | Email delivery | v1 sends from your Gmail; failed sends shown on the admin status page. Phase 4: own domain with SPF, DKIM and DMARC |
 | Monitoring | Admin status page: last reminder run, failed sends, recent errors; turns red if no run for 45 minutes |
@@ -514,20 +514,20 @@ Every pull request runs lint, type checking, unit tests, API/security checks, an
 
 ## Delivery plan
 
-The existing v1 milestones remain the delivery structure. This change completes the Resume & JD Studio Phases 1–3, adds private interview-question tracking and the moderated shared bank, and adds CI automation. The proposed AI Phase 4 is deferred and is not part of this delivery.
+The existing v1 milestones remain the delivery structure. This change completes the Resume & JD Studio Phases 1–3, adds the approved limited Cloudflare AI option, private interview-question tracking, the moderated shared bank, and CI automation. Broader AI Phase 4 work remains deferred.
 
 1. **Foundation:** Next.js app, database, sign-in, onboarding, settings
 2. **Tracker:** Kanban, table and calendar views; fields, stage history, import/export, Today view, tasks
 3. **Reminders:** reminder engine, Gmail emails, daily digest, in-app bell; Chrome extension (save job + pop-ups)
 4. **Depth + insights:** interviews and question records, contacts, documents, offers, insights dashboard, Resume & JD Studio Phases 1–3, and Question Bank
-5. **AI:** proposed Phase 4; do not build until the owner approves a provider/cost/security design
+5. **AI:** approved Cloudflare analysis for Resume Studio Phases 1–3 only; broader AI features remain proposed
 
 **Deployment steps**
 
 1. Push the code to a GitHub repository
 2. Import the repo into Vercel as a new project
 3. Add a Postgres database (Neon via Vercel Marketplace) and Vercel Blob storage
-4. Set only the environment variables needed for the enabled features: `DATABASE_URL`, `AUTH_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `QUESTION_BANK_MODERATOR_EMAILS`, applicable storage/notification variables, and `CRON_SECRET`. Do not configure a model-provider key; no AI integration is implemented.
+4. Set only the environment variables needed for enabled features: `DATABASE_URL`, `AUTH_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `QUESTION_BANK_MODERATOR_EMAILS`, applicable storage/notification variables, and `CRON_SECRET`. For the approved AI option only, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` server-side; keep Cloudflare on Workers Free if zero spend is required.
 5. The JobTracker CI workflow runs automated validation. Configure any production reminder schedule separately with its own secret after deployment; do not mix it with CI.
 6. Publish the Chrome extension as a free zip on GitHub releases, installed with Load unpacked
 

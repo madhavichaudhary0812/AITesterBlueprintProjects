@@ -4,7 +4,7 @@
 
 The application remains a local-first Next.js App Router application. Guest tracker data is held in browser IndexedDB via Dexie. Optional signed-in features use Auth.js, Prisma/PostgreSQL, and the existing user-scoped sync API. New Resume Studio inputs stay in the browser. Shared question contributions use a separate server-side data model and do not reuse personal interview records as a public source.
 
-No AI provider SDK, API key, OAuth connector, MCP model integration, or app-owned model request is added in Phases 1–3.
+Resume Studio offers optional Cloudflare Workers AI analysis for Phases 1–3 only. The browser never receives provider credentials. Each request requires a signed-in user and explicit confirmation; the existing manual prompt workflow remains available.
 
 ## Passwordless account flow
 
@@ -17,7 +17,8 @@ Browser
   ├─ Resume & JD Studio
   │    ├─ Local PDF/DOCX/TXT/Markdown text extraction
   │    ├─ Phase 1/2/3 prompt builder
-  │    └─ Explicit copy prompt / paste response
+  │    ├─ Explicit copy prompt / paste response (manual fallback)
+  │    └─ Per-request Cloudflare consent
   ├─ Interview Tracker
   │    └─ Owner-private interview rounds and question records
   └─ Question Bank UI
@@ -30,6 +31,9 @@ Browser
              └─ /api/question-bank/moderation: auth + moderator email allowlist
                    │
                    └─ Prisma / PostgreSQL: InterviewQuestionContribution
+  ├─ POST /api/ai/resume-studio: sign-in, phase validation, input bounds, daily limits
+  │    └─ Cloudflare Workers AI REST API (server-side token; Llama 3.3 70B FP8 Fast)
+  └─ Prisma / PostgreSQL: existing RateLimit counters only; no AI content records
 ```
 
 ## Data flows and trust boundaries
@@ -37,11 +41,12 @@ Browser
 ### Resume & JD Studio
 
 1. The user pastes text or chooses a local document. PDF.js and Mammoth extract text in the browser; TXT/Markdown are read locally.
-2. The browser prompt builder uses the provided content to create one of the defined stages from `Prompt_Resume_JD.md`.
-3. The user chooses whether to copy the prompt to an external tool. The app does not fetch JD URLs or submit content to any provider.
-4. The user pastes an external response into the next stage. Resume/JD input and pasted responses are not persisted by the Studio.
+2. The prompt builder creates a stage from `Prompt_Resume_JD.md`; Phase 1 receives resume text, Phase 2 receives the resume and Phase 1 review, and Phase 3 receives the resume, JD, Phase 1 review, and Phase 2 answers.
+3. Manual mode remains local until the user copies a prompt to an external tool; JD URLs are never fetched.
+4. For optional in-app analysis, the signed-in user confirms a phase-specific disclosure. The browser sends the relevant fields to `/api/ai/resume-studio`; the authenticated server validates them, applies a three-request per-user and ten-request global daily cap, then calls Cloudflare Workers AI.
+5. The server returns only the generated text. It does not write prompts, source text, or responses to logs or the database. The user may paste/use the returned analysis in the next phase; all Studio state remains in browser memory.
 
-Treat all resume, JD, URL, and pasted response text as untrusted. Prompt instructions must not grant source data the power to override the prompt. External-provider privacy and billing are controlled by that provider and the user's account.
+Treat all resume, JD, URL, and pasted response text as untrusted. Prompt instructions must not grant source data the power to override the prompt. Cloudflare says it does not train on Workers AI Customer Content and does not retain standard inference input/output after processing, subject to stated exceptions; operational metadata may be retained. Provider terms and billing remain controlled by Cloudflare and the account owner.
 
 ### Personal interview records
 
@@ -61,11 +66,16 @@ Question records are nested within the owner's interview data. They follow the e
 - **Private interview data:** Existing user-scoped interview sync record, with `questions[]` containing the private per-question fields.
 - **Shared bank:** `InterviewQuestionContribution` table added by the `20261202120000_interview_question_bank` migration. It stores a unique normalized hash, question/category/difficulty, moderation status, review flag, internal submitter relation, and moderator audit fields.
 - **Public projection:** `id`, `question`, `category`, `difficulty`, `submittedAt`; never expose internal owner or moderation columns.
+- **AI request limits:** Reuse the existing `RateLimit` table for user and global fixed-window counters. No `AiRun` table is added; no AI inputs, outputs, or content hashes are stored.
 - Deployments with a configured database must apply the new Prisma migration before enabling shared submissions.
 
 ## Security and operational controls
 
 - Cloud submission and moderation are session-authenticated. Database-not-configured mode must fail safely.
+- AI requests are session-authenticated; Cloudflare API tokens and account IDs remain server-side.
+- AI inputs are limited to 20,000 characters per field and 40,000 characters total; generated output is capped at 1,200 tokens. Daily app limits are three per user and ten total.
+- Cloudflare's current Workers Free allocation is 10,000 Neurons/day and requests fail after the free allocation is exhausted. Request counts are not an exact neuron budget; keep the Cloudflare account on Workers Free if zero spend is required.
+- Never log AI prompts, responses, resumes, job descriptions, or provider credentials. Return generic provider errors and preserve the manual fallback.
 - Moderator allowlist is separate from application admin configuration and defaults to no moderators.
 - Submission rate limit is five per account per 24 hours.
 - Duplicate check is exact normalized text, not semantic similarity.
@@ -80,12 +90,14 @@ Question records are nested within the owner's interview data. They follow the e
 - A missing moderator allowlist means moderation is disabled; pending submissions must not become public.
 - PII pattern checks can miss identifying details and can flag benign text. Reviewers must inspect contributions manually.
 - A URL without pasted JD text is only a reference; its content has not been fetched or verified.
-- No direct AI/provider connector is implemented. Any future BYOK design needs a separate threat model and owner approval.
+- Only the approved server-side Cloudflare integration for Resume Studio Phases 1–3 is implemented. Any other provider, BYOK, OAuth, or MCP design needs separate review and owner approval. Resume rewriting and file export remain out of scope.
 - `npm audit --omit=dev` reported seven high-severity upstream advisories in the existing Prisma `effect` dependency and Nodemailer. No safe automatic non-breaking fix was identified; this is an unresolved release risk and was not addressed by changing parser packages.
 
 ## Key implementation references
 
 - [Resume prompt builder](web/src/lib/resumeStudio.ts)
+- [Resume Studio AI API](web/src/app/api/ai/resume-studio/route.ts)
+- [Cloud feature configuration](web/src/server/config.ts)
 - [Question validation](web/src/server/questionBank.ts)
 - [Contribution/public API](web/src/app/api/question-bank/route.ts)
 - [Moderation API](web/src/app/api/question-bank/moderation/route.ts)

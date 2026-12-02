@@ -9,6 +9,9 @@ export const features = {
   get email() {
     return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD);
   },
+  get ai() {
+    return Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN);
+  },
 };
 
 export const appUrl = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");

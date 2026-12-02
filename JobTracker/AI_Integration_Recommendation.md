@@ -1,35 +1,50 @@
-# AI Integration Recommendation — Approval Required
+# Job Tracker AI Integration — Approved Limited Scope
 
-## Recommendation
+## Decision
 
-**Keep the Phase 1–3 manual prompt workflow as the only AI-assisted path for now. Defer direct provider integrations and Phase 4 implementation until the owner explicitly approves a separate design.**
+The owner approved a limited Cloudflare Workers AI integration for Resume & JD Studio Phases 1–3. Keep the existing manual prompt-copy/paste workflow as a fallback. This approval does **not** include resume rewriting, PDF/DOCX export, other AI providers, BYOK, OAuth, or MCP model access.
 
-This meets the current no-owner-cost constraint: the application makes no model calls, holds no provider keys, and only shares resume/JD content when the user deliberately copies it to a provider they select. The app should clearly warn that external-provider privacy, terms, and billing apply.
+The selected model is Cloudflare-hosted `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. It is called only by the authenticated server route after the user confirms each request. The browser never receives Cloudflare credentials.
 
-## Provider access and billing findings
+## Verified Cloudflare terms and limits
 
-- **OpenAI:** ChatGPT and API billing are separate. A ChatGPT subscription must not be presented as API access or a promise of free API usage. [OpenAI billing guidance](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform)
-- **Anthropic:** Claude paid plans and the Claude Console/API are separate products and API usage is billed separately, subject to plan-specific benefits that can change. [Anthropic billing guidance](https://support.claude.com/en/articles/9876003-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan)
-- **Google Gemini:** The Gemini developer API lists a free tier with limited model access and quotas, plus paid tiers. Free-tier terms differ, including content-use terms; availability and limits can change. A free tier is not a guaranteed permanent or universal zero-cost production option. [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing)
-- **MCP:** MCP authorization describes authorization for clients to access restricted MCP servers. It is not a general bridge that converts a consumer ChatGPT/Claude subscription into model API access. Provider support and entitlements still govern. [MCP authorization specification](https://modelcontextprotocol.io/specification/2025-03-26/basic/authorization)
+- Cloudflare's current pricing documentation says Workers AI includes 10,000 Neurons/day at no charge on Workers Free. Requests fail after this allocation is exhausted on Workers Free. Workers Paid bills usage above the free allocation at the published rate. The daily limit resets at 00:00 UTC. [Workers AI pricing](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+- The app additionally limits requests to **three per signed-in user and ten total per UTC day** (reset at 00:00 UTC), and caps each field at 20,000 characters, total input at 40,000 characters, and output at 1,200 tokens. These request limits are abuse controls, not an exact neuron budget or guarantee of zero cost.
+- Cloudflare says standard inference inputs and outputs are not retained after processing and are not used to train AI models, subject to stated exceptions. Operational metadata may be retained. [Workers AI data usage](https://developers.cloudflare.com/workers-ai/platform/data-usage/)
+- The documented REST API uses the Cloudflare account ID and bearer API token. A custom token needs the Workers AI Read and Edit permissions; the dashboard can generate a Workers AI API token. Keep both values server-side. [Workers AI REST API setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/)
+- The selected model's current documentation lists it as Cloudflare-hosted and describes its model input and output parameters. [Llama 3.3 70B FP8 Fast](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/)
 
-## Options
+**Zero-cost condition:** use a Cloudflare Workers Free account/plan and do not enable or upgrade to paid billing if zero spend is required. The application cannot detect the account's Cloudflare billing tier. The provider's free quota is the final usage guard; model cost, availability, plan terms, and quota may change.
 
-| Option | Cost to app owner | User experience | Security/privacy considerations | Recommendation |
-|---|---|---|---|---|
-| Manual prompt copy/paste and response import | No model/API spend | User chooses any supported external tool; some manual steps | Content leaves only after user action; provider terms and account are user's responsibility | **Use now** |
-| User API key (BYOK) sent directly from browser | No app API bill, but user pays provider | More seamless | Exposes key to browser/XSS/extensions/devtools and can be copied; hard to enforce spend limits; providers may prohibit or restrict certain client use | Do not use without provider-supported browser pattern and separate threat review |
-| User API key stored by app server/proxy | No app model charge if strictly user-billed | Seamless across app | Operator handles secrets and sensitive resume content; encryption, access controls, redaction, deletion, quotas, abuse prevention, breach response, and provider terms required | Possible future design only; not approved |
-| Provider OAuth / account connection | Depends on provider | Potentially seamless | OAuth only helps if the provider offers the required product/API scopes; consumer subscription does not imply API entitlement; token custody and revocation required | Feasibility varies; not a substitute for API access |
-| MCP integration | Depends on the connected server/model | Flexible for compatible clients | MCP server authorization secures server access but does not guarantee access to a model subscription/API; separate client, auth, consent, and data-flow design required | Consider only for a defined use case/provider; not a billing workaround |
-| Free-tier API | No guaranteed owner cost only while within current terms/quotas | Seamless but quota-limited | Rate/region/model availability may change; data-use terms may differ from paid tier; abuse can trigger costs if billing is enabled | Do not promise as a durable production dependency |
+## Approved behavior and guardrails
 
-## If a future BYOK design is approved
+1. Manual mode remains available and does not send content from the app.
+2. Cloudflare AI is available only when sign-in and the server-side account ID/token are configured.
+3. Before each request, the user confirms the phase and the exact categories of content to be sent.
+4. The server builds the prompt from validated inputs and sends only the phase-relevant data: resume only for Phase 1; resume plus Phase 1 review for Phase 2; resume, JD, Phase 1 review, and Phase 2 answers for Phase 3. JD URLs are never fetched.
+5. The app does not log or persist source text or generated responses. It reuses the existing `RateLimit` table for usage counters only.
+6. Results are marked as AI-generated and must be checked for accuracy. Provider errors, missing configuration, or exhausted limits leave the manual workflow usable.
+7. Phase 4 resume rewriting, final file export, and other AI features remain excluded.
 
-Before implementation, define a per-user billing model and verify provider terms. Prefer not to store keys if an official authorization flow exists. Otherwise, evaluate encryption at rest with a managed key, short-lived access, strict tenant isolation, log/prompt redaction, explicit consent each time content is sent, deletion/revocation controls, model allowlists, hard request/token limits, abuse protection, and incident-response ownership. Never expose an application-wide provider secret to the browser or silently fall back to the app owner's key.
+## Other options considered
 
-The design must also assess uploaded resume/JD retention, provider training/data-use settings, regional processing, request/response logging, account deletion, prompt-injection handling, accessibility, quota exhaustion, and service outages. Do not assume OAuth, MCP, or a consumer subscription covers model API billing.
+| Option | Cost and experience | Decision |
+|---|---|---|
+| Manual prompt copy/paste | No app API spend; user selects a provider and controls whether to share content | Keep as fallback |
+| Cloudflare Workers AI | Limited free allocation; simple server-side REST API; content-use commitments documented by Cloudflare; account owner must keep the account on Workers Free for zero spend | **Approved for the bounded Resume Studio flow** |
+| Gemini API free tier | Limited quotas, availability and data terms differ from paid tiers and can change | Not selected |
+| OpenAI or Anthropic API | API billing is separate from consumer subscriptions; not a guaranteed free option | Not selected |
+| n8n Cloud | Trial then paid subscription; it orchestrates services but does not itself provide a free model | Not selected |
+| n8n Community Edition | Software is free to self-host, but hosting and model/API access may still cost money and require maintenance | Not selected |
+| User API key in browser or server | User may pay provider; key exposure or secret custody, tenant isolation, quotas, deletion, and provider terms require a separate threat review | Not approved |
+| Provider OAuth or MCP | Does not itself grant model API entitlements or remove provider billing; requirements vary by provider and client | Not approved |
 
-## Approval gate
+OpenAI and Anthropic document that consumer plans and API billing are separate: [OpenAI billing guidance](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform), [Anthropic billing guidance](https://support.claude.com/en/articles/9876003-why-is-claude-api-usage-billed-separately-from-my-paid-claude-plan). Gemini publishes free and paid tiers with different quotas and terms: [Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing). MCP authorization protects server access but does not convert a consumer subscription into API access: [MCP authorization specification](https://modelcontextprotocol.io/specification/2025-03-26/basic/authorization).
 
-No direct OAuth, API-key, MCP-model integration, AI-generated resume rewrite, or AI-backed Phase 4 feature should be implemented until the application owner explicitly approves the scope and security/cost design. The implemented manual workflow remains available regardless of that decision.
+## Deployment checklist
+
+- Create a Cloudflare Workers AI API token with the required Workers AI permissions and copy the Account ID.
+- Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as server-side environment variables in the deployment platform; never prefix the token with `NEXT_PUBLIC_`.
+- Keep sign-in configured; the AI route requires an authenticated user and the database-backed counters.
+- Keep Cloudflare on Workers Free if zero spend is required. Monitor Neuron usage in the Cloudflare dashboard and review current terms before enabling the integration.
+- Never send real resume data in automated tests; mock the internal route and provider response.

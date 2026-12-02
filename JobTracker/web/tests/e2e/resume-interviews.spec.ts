@@ -24,9 +24,13 @@ function makePdfResume(): Buffer {
   return Buffer.from(parts.join(""), "ascii");
 }
 
-test("Resume Studio completes the Phase 1–3 prompt-and-paste workflow without AI calls", async ({ page }) => {
+test("Resume Studio completes the manual Phase 1–3 workflow without AI consent", async ({ page }) => {
   const outboundAiCalls: string[] = [];
-  await page.route(/https:\/\/(api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com)\//, async (route) => {
+  await page.route("**/api/ai/resume-studio", async (route) => {
+    outboundAiCalls.push(route.request().url());
+    await route.abort();
+  });
+  await page.route(/https:\/\/(api\.cloudflare\.com|api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com)\//, async (route) => {
     outboundAiCalls.push(route.request().url());
     await route.abort();
   });
@@ -47,6 +51,39 @@ test("Resume Studio completes the Phase 1–3 prompt-and-paste workflow without 
   await expect(page.getByLabel("Paste Phase 3 JD analysis")).toContainText("Role type");
   await expect(page.getByText("Phase 4 is not implemented.")).toBeVisible();
   expect(outboundAiCalls).toEqual([]);
+});
+
+test("Resume Studio sends only after consent and submits only the Phase 1 resume", async ({ page }) => {
+  let submitted: Record<string, unknown> | undefined;
+  await page.route("**/api/config", async (route) => {
+    await route.fulfill({ json: { auth: true, email: true, ai: true } });
+  });
+  await page.route("**/api/account", async (route) => {
+    await route.fulfill({ json: {
+      id: "user-1",
+      email: "user@example.com",
+      name: "Test User",
+      image: null,
+      emailReminders: true,
+      emailAvailable: true,
+      memberSince: new Date().toISOString(),
+    } });
+  });
+  await page.route("**/api/ai/resume-studio", async (route) => {
+    submitted = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({ json: { response: "Cloudflare review result" } });
+  });
+
+  await page.goto("/resumes");
+  await page.getByRole("button", { name: "Load sample workflow" }).click();
+  await page.getByRole("button", { name: "Analyze with Cloudflare AI" }).click();
+  await expect(page.getByRole("dialog", { name: "Send Phase 1 content to Cloudflare AI" })).toContainText("This sends your resume text.");
+  expect(submitted).toBeUndefined();
+
+  await page.getByRole("button", { name: "Send to Cloudflare AI" }).click();
+
+  await expect(page.getByLabel("Paste Phase 1 review response")).toHaveValue("Cloudflare review result");
+  expect(submitted).toEqual({ phase: 1, resume: expect.stringContaining("Jordan Example") });
 });
 
 test("Resume Studio reads text uploads locally, rejects unsupported files, and does not persist inputs", async ({ page }) => {

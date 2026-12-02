@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { useAccount } from "@/components/Account";
+import { Modal } from "@/components/Modal";
 import { buildResumeStudioPrompt, extractResumeText, type ResumeStudioPhase } from "@/lib/resumeStudio";
 
 const SAMPLE_RESUME = `Jordan Example
@@ -40,6 +42,7 @@ const PHASES: { id: ResumeStudioPhase; title: string; detail: string }[] = [
 ];
 
 export default function Page() {
+  const { account, authAvailable, signIn } = useAccount();
   const [resumeText, setResumeText] = useState("");
   const [resumeName, setResumeName] = useState("");
   const [jobText, setJobText] = useState("");
@@ -52,7 +55,26 @@ export default function Page() {
   const [phaseThreeAnalysis, setPhaseThreeAnalysis] = useState("");
   const [isSample, setIsSample] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiConfigured, setAiConfigured] = useState(false);
+  const [aiConfirmationOpen, setAiConfirmationOpen] = useState(false);
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/config", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load feature settings.");
+        return (await response.json()) as { ai?: boolean };
+      })
+      .then((config) => {
+        if (active) setAiConfigured(config.ai === true);
+      })
+      .catch(() => {
+        if (active) setAiConfigured(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   async function onFileChange(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
@@ -121,7 +143,65 @@ export default function Page() {
     setPrompt("");
     setPhase(1);
     setIsSample(false);
+    setAiConfirmationOpen(false);
     setMessage("");
+  }
+
+  function phaseDisclosure() {
+    if (phase === 1) return "This sends your resume text.";
+    if (phase === 2) return "This sends your resume text and the Phase 1 review you pasted.";
+    return "This sends your resume text, job description text or link, Phase 1 review, and Phase 2 answers.";
+  }
+
+  async function runCloudflareAnalysis() {
+    setAiBusy(true);
+    setAiConfirmationOpen(false);
+    setMessage("Sending the selected phase to Cloudflare AI…");
+    const body: Record<string, string | number> = { phase, resume: resumeText };
+    if (phase === 2) body.phaseOneReview = phaseOneReview;
+    if (phase === 3) {
+      body.jobDescription = jobText;
+      body.jobUrl = jobUrl;
+      body.phaseOneReview = phaseOneReview;
+      body.missingFactAnswers = missingFactAnswers;
+    }
+
+    try {
+      const response = await fetch("/api/ai/resume-studio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      let payload: unknown;
+      try {
+        payload = await response.json();
+      } catch {
+        setMessage("The AI service returned an unreadable response. The manual prompt workflow is still available.");
+        return;
+      }
+
+      if (!response.ok) {
+        const error = typeof payload === "object" && payload !== null && "error" in payload && typeof payload.error === "string"
+          ? payload.error
+          : "Cloudflare AI could not complete this request. The manual prompt workflow is still available.";
+        setMessage(error);
+        return;
+      }
+
+      if (typeof payload !== "object" || payload === null || !("response" in payload) || typeof payload.response !== "string") {
+        setMessage("The AI service returned an invalid response. The manual prompt workflow is still available.");
+        return;
+      }
+
+      if (phase === 1) setPhaseOneReview(payload.response);
+      if (phase === 2) setPhaseTwoTemplate(payload.response);
+      if (phase === 3) setPhaseThreeAnalysis(payload.response);
+      setMessage(`Cloudflare AI completed Phase ${phase}. Verify every claim; AI output may be inaccurate.`);
+    } catch {
+      setMessage("Could not reach Cloudflare AI. The manual prompt workflow is still available.");
+    } finally {
+      setAiBusy(false);
+    }
   }
 
   return (
@@ -131,13 +211,14 @@ export default function Page() {
           <h1>Resume &amp; JD Studio</h1>
           <p className="sub">Review your resume, collect missing facts, and compare it with a job description.</p>
         </div>
-        <span className="chip am">No AI calls from Job Tracker</span>
+        <span className="chip am">Manual workflow + optional Cloudflare AI</span>
       </header>
 
       <div className="resume-privacy" role="note">
-        <strong>Your files are read in this browser.</strong> Text stays in page memory and is not saved or uploaded.
-        Prompts include the resume and JD only when you choose to copy them. An external AI provider may receive that content;
-        review its privacy, retention, and billing terms before pasting.
+        <strong>Your files are read in this browser.</strong> The app does not save resume, JD, or AI response text.
+        Manual prompts stay in the page until you choose to copy them. Optional Cloudflare AI sends only the current phase&apos;s
+        relevant text after you confirm each request; the app stores quota counters only. Review Cloudflare&apos;s terms and verify
+        every result. Manual prompt-and-paste remains available.
       </div>
 
       <ol className="resume-steps" aria-label="Resume workflow phases">
@@ -185,7 +266,16 @@ export default function Page() {
       <div className="resume-actions">
         <button className="btn pri" type="button" onClick={loadSample}>Load sample workflow</button>
         <button className="btn" type="button" onClick={() => makePrompt(1)} disabled={busy || !resumeText.trim()}>Create Phase 1 prompt</button>
-        <button className="btn ghost" type="button" onClick={clearStudio}>Clear page</button>
+        <button className="btn ghost" type="button" onClick={clearStudio} disabled={busy || aiBusy}>Clear page</button>
+      </div>
+
+      <div className="resume-ai-status">
+        {!aiConfigured && <p className="hint">Cloudflare AI is not configured on this server. Manual prompt-and-paste is ready to use.</p>}
+        {aiConfigured && !account && authAvailable && (
+          <button type="button" className="btn sm" onClick={signIn}>Sign in to use Cloudflare AI</button>
+        )}
+        {aiConfigured && !authAvailable && <p className="hint">Email sign-in is not configured. Manual prompt-and-paste is ready to use.</p>}
+        {aiConfigured && account && <p className="hint">Optional Cloudflare AI is ready. Limits: 3 requests per account/day and 10 total app requests/day (UTC). Confirm each request.</p>}
       </div>
 
       {message && <p className="resume-message" role="status">{message}</p>}
@@ -196,9 +286,14 @@ export default function Page() {
             <div>
               <span className="chip bl">Phase {phase}</span>
               <h2>{PHASES[phase - 1].title}</h2>
-              <p className="hint">Copy this prompt to an AI tool you choose, then paste its response below. The app does not call an AI provider.</p>
+              <p className="hint">Use the manual prompt workflow, or optionally request Cloudflare AI. Results are not verified facts.</p>
             </div>
-            <button type="button" className="btn pri" onClick={copyPrompt}>Copy prompt</button>
+            <div className="resume-ai-actions">
+              <button type="button" className="btn pri" onClick={() => setAiConfirmationOpen(true)} disabled={!aiConfigured || !account || busy || aiBusy}>
+                {aiBusy ? "Analyzing…" : "Analyze with Cloudflare AI"}
+              </button>
+              <button type="button" className="btn" onClick={copyPrompt}>Copy prompt</button>
+            </div>
           </div>
           <label>
             Prompt preview
@@ -244,11 +339,29 @@ export default function Page() {
                 <textarea rows={9} value={phaseThreeAnalysis} onChange={(event) => setPhaseThreeAnalysis(event.target.value)} placeholder="Paste the JD analysis and gap table from your external tool…" />
               </label>
               {isSample && <button className="btn sm" type="button" onClick={() => setPhaseThreeAnalysis("Role type: Individual contributor.\\n\\n| JD requirement | Match | Action |\\n|---|---|---|\\n| Playwright | ✅ Strong | Lead with verified automation work. |\\n| API testing and SQL | 🟡 Implied | Confirm depth with examples. |\\n| Mentoring | ❌ Missing | Add only if true; otherwise omit. |")}>Insert illustrative sample analysis</button>}
-              <p className="resume-phase4-note"><strong>Phase 4 is not implemented.</strong> Tailored resume generation and final PDF/DOCX export are excluded until the AI approach and budget are approved.</p>
+              <p className="resume-phase4-note"><strong>Phase 4 is not implemented.</strong> Tailored resume generation and final PDF/DOCX export remain out of scope.</p>
             </div>
           )}
         </section>
       )}
+
+      <Modal
+        open={aiConfirmationOpen}
+        onClose={() => setAiConfirmationOpen(false)}
+        label={`Send Phase ${phase} content to Cloudflare AI`}
+      >
+        <div className="modal-head">
+          <div><h2>Send Phase {phase} to Cloudflare AI?</h2><p className="hint">{phaseDisclosure()}</p></div>
+          <button type="button" className="btn sm ghost" onClick={() => setAiConfirmationOpen(false)} aria-label="Close">Close</button>
+        </div>
+        <p className="hint">The text will be sent to Cloudflare Workers AI to generate this analysis. The app does not save the content, but Cloudflare processes the request. Workers Free currently includes 10,000 Neurons/day; Workers Paid can incur charges above it, and app request limits do not guarantee zero cost. Use Workers Free if zero spend is required. Daily limits reset at 00:00 UTC.</p>
+        <div className="resume-ai-actions">
+          <button type="button" className="btn pri" onClick={() => void runCloudflareAnalysis()} disabled={aiBusy}>
+            {aiBusy ? "Sending…" : "Send to Cloudflare AI"}
+          </button>
+          <button type="button" className="btn" onClick={() => setAiConfirmationOpen(false)} disabled={aiBusy}>Cancel</button>
+        </div>
+      </Modal>
     </section>
   );
 }

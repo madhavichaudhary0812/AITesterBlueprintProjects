@@ -8,23 +8,28 @@
 - Private interview-round question records, including answers, difficulty, feedback, and preparation notes.
 - Private-by-default personal question search and an opt-in anonymous shared question bank with human moderation.
 - Automated checks for existing behavior and the new UI, API boundaries, privacy rules, and security-sensitive cases.
-- Documentation of future user-owned AI options. Direct AI integration is not approved or part of this implementation.
+- Optional Cloudflare Workers AI analysis for Resume Studio Phases 1–3, gated by per-request user confirmation and strict daily limits.
 - Simple passwordless email sign-in that creates a private tracker account after email verification.
 
 ### Out of scope
 
-- Phase 4 model-generated resume rewriting, direct provider calls, provider OAuth/API key storage, or MCP model access.
-- Final generated resume PDF/DOCX export.
+- Phase 4 model-generated resume rewriting, final file export, other provider integrations, user API-key storage, OAuth, or MCP model access.
 - Automatic publication or AI moderation of shared questions.
-- Fetching job description URLs or silently sending resume/JD content to a third party.
+- Fetching job description URLs or automatically sending resume/JD content to a third party.
 
 ## User Scenarios & Testing
 
-### P1 — Review resume and job description without app-owned AI
+### P1 — Use the manual Resume Studio workflow
 
-As a job seeker, I want to provide my resume and job description, create staged prompts, and paste results from an external tool so that I can use a provider I choose without the app spending AI credits.
+As a job seeker, I want to provide my resume and job description, create staged prompts, and paste results from an external tool so that I can keep using the Studio without using the optional in-app AI service.
 
-**Acceptance:** Given resume text or a supported local document and a JD text or reference link, when I advance through Phases 1–3, then the app presents the appropriate prompt and response fields, makes no model-provider request, does not persist raw Studio input, and clearly marks a link-only JD as unverified.
+**Acceptance:** Given resume text or a supported local document and a JD text or reference link, when I advance through Phases 1–3, then the app presents the appropriate prompt and response fields, makes no provider request unless I separately confirm Cloudflare AI for a phase, does not persist raw Studio input, and clearly marks a link-only JD as unverified.
+
+### P1 — Request optional Cloudflare analysis
+
+As a signed-in job seeker, I want to review and confirm the exact Resume Studio phase before sending its relevant text to Cloudflare Workers AI so that I can choose between an in-app analysis and the existing manual workflow.
+
+**Acceptance:** Given the server is configured and I am signed in, when I confirm a Phase 1, 2, or 3 request, then only that phase's inputs are sent through the authenticated server route, the response is shown as unverified AI output, and no resume/JD/response text is stored by the app.
 
 ### P1 — Keep interview questions private
 
@@ -68,7 +73,7 @@ As a job seeker, I want to enter my email and receive a one-time sign-in link so
 - **REQ-002 — Local processing:** Given a selected resume file, when text is extracted, then extraction occurs in the browser and the Studio does not upload or persist the raw resume text or file.
 - **REQ-003 — JD input:** Given a user preparing a job match, when they paste JD text or enter a reference URL, then the Studio uses entered text and treats a URL as a reference only; it does not fetch the URL.
 - **REQ-004 — Staged prompts:** Given valid inputs and required prior responses, when the user advances from Phase 1 to Phase 3, then the Studio produces resume review, one consolidated missing-facts template, and JD analysis prompts in order; required missing prior responses prevent advancing.
-- **REQ-005 — External-tool boundary:** Given any Studio stage, when the user uses it, then the app makes no AI-provider network request and sends no prompt automatically; prompt copying and response pasting are user-initiated and accompanied by an external-provider privacy/billing warning.
+- **REQ-005 — Explicit AI choice:** Given any Studio stage, when the user has not confirmed an AI request, then the app does not send its inputs; manual prompt copying remains user initiated and displays an external-provider privacy/billing warning.
 - **REQ-006 — Interview question records:** Given an interview round, when the owner creates or edits a question, then they can record category, question, answer, difficulty, feedback, and preparation notes; supported categories include HR, programming/coding, technical, system design, managerial, behavioural, final, and other.
 - **REQ-007 — Personal privacy:** Given an interview question or answer, when it is stored or displayed, then it remains private to its owner and is not included in shared Question Bank reads or submissions by default.
 - **REQ-008 — Explicit sharing:** Given a personal question, when the owner chooses anonymous sharing and confirms consent, then only question text, category, and optional difficulty are submitted; answers, feedback, preparation notes, company, role, interviewer, and public author identity are excluded.
@@ -77,24 +82,30 @@ As a job seeker, I want to enter my email and receive a one-time sign-in link so
 - **REQ-011 — Moderator authorization:** Given a moderation request, when the requester is not a signed-in account on the explicit moderator allowlist, then the request is denied without exposing queue data.
 - **REQ-012 — Safe public representation:** Given an approved contribution, when the public bank is read, then only the question, category, optional difficulty, ID, and submission date are returned.
 - **REQ-013 — Continuous validation:** Given a push or pull request affecting JobTracker, when CI runs, then lint, type-check, unit tests, and browser E2E tests execute and test reports are retained.
-- **REQ-014 — Phase 4 approval gate:** Given a proposal for direct user-owned AI access, when implementation is considered, then it remains deferred until the application owner approves a documented provider, billing, privacy, and credential-security approach.
+- **REQ-014 — New-provider approval gate:** Given a proposal for an AI provider other than the approved limited Cloudflare integration, when implementation is considered, then it remains deferred until the application owner approves a documented provider, billing, privacy, and credential-security approach.
 - **REQ-015 — Passwordless email account:** Given a user who enters an email address, when they open a valid one-time link sent to that address, then the app signs them in or creates their account on first use without asking for a password.
 - **REQ-016 — Private account data:** Given two signed-in users, when either user views or syncs tracker records, then only records scoped to that user's account are returned or changed.
+- **REQ-017 — Per-request consent:** Given a configured signed-in user, when they select Cloudflare AI, then a confirmation clearly identifies the phase data to be sent and no request is made until the user confirms.
+- **REQ-018 — Data minimization and non-persistence:** Given an AI request, when the app processes it, then the server sends only the inputs needed for that phase, keeps credentials server-side, does not log or persist source/response text, and stores only rate-limit counters.
+- **REQ-019 — Daily usage caps:** Given an AI request, when the signed-in user has made three requests in the current UTC day or the app has reached ten requests in the current UTC day, then the server returns a rate-limit response without calling Cloudflare.
+- **REQ-020 — Manual fallback:** Given AI is unavailable, unconfigured, or rate-limited, when the user continues in Resume Studio, then the existing prompt-copy/paste workflow remains usable.
+- **REQ-021 — Limited scope:** Given an AI request, when it is processed, then it performs only Resume Studio Phases 1–3; it does not rewrite a resume, export a file, or perform a Phase 4 task.
 
 ## Non-Functional Requirements
 
-- **Privacy:** Raw Studio content is not persisted or sent to application APIs. Personal interview records remain user-scoped. Shared content is anonymous in public responses.
-- **Security:** Authentication is required for submissions and moderation; moderator authorization is server-side; contributions are bounded, rate-limited, escaped on display, and never auto-published.
+- **Privacy:** Raw Studio content is not persisted. Cloudflare receives only phase-specific text after explicit consent. Personal interview records remain user-scoped. Shared content is anonymous in public responses.
+- **Security:** Authentication is required for AI requests, submissions, and moderation; provider credentials remain server-side; inputs and outputs are bounded; rate limits are enforced; contributions are escaped on display and never auto-published.
 - **Usability:** The Studio clearly communicates the active phase, required input, errors, the optional nature of external AI, and the fact that URL content is unverified.
 - **Reliability:** A failure to configure the database disables cloud sharing safely; it must not expose pending data or make a contribution appear successful.
 - **Authentication:** Email sign-in links are single-use, expire within 15 minutes, and require server-side mail/database configuration; login does not grant inbox access.
-- **Cost:** Phases 1–3 introduce no app-owned model/API usage.
+- **Cost:** The Cloudflare integration is intended for a Workers Free account, which currently has a daily 10,000-Neuron allocation; it must not be enabled on a paid plan when zero spend is required. The app caps requests at three per user and ten total per UTC day, but request counts do not guarantee a neuron total and provider quotas/terms can change.
 - **Accessibility and responsiveness:** New pages support keyboard navigation, labelled controls, readable status/errors, and narrow/mobile viewports.
 
 ## Success Criteria
 
 - 100% of local-file tests verify extraction support for the four documented formats and rejection of unsupported or over-5-MB input.
-- 100% of Studio end-to-end flows complete Phases 1–3 without any request to the supported AI-provider API origins.
+- 100% of Studio flows make no Cloudflare request until the user explicitly confirms; confirmed requests use only the selected phase's inputs.
+- After three requests by one user or ten total app requests in a UTC day, the API rejects further requests without invoking Cloudflare.
 - 100% of personal question records remain available in the owner's private view and are excluded from the anonymous submission payload except for the explicitly selected question/category/difficulty.
 - 100% of public Question Bank responses contain only approved records and the allowlisted public fields.
 - 100% of unauthorized moderation and unauthenticated contribution requests fail closed.
@@ -105,12 +116,13 @@ As a job seeker, I want to enter my email and receive a one-time sign-in link so
 - **Interview round:** Owner-scoped interview event attached to an application; contains private round metadata and question list.
 - **Interview question:** Private question and optional answer, difficulty, feedback, and preparation notes nested in an owner's interview data.
 - **Question contribution:** Separate opt-in shared record with normalized duplicate key, moderation status, PII-review flag, and internal submitter/moderator references.
-- **Resume/JD session input:** Browser-memory text and local file content used to construct prompts; not a persistent application record.
+- **Resume/JD session input:** Browser-memory text and local file content used to construct manual or confirmed AI prompts; not a persistent application record.
 - **Prompt-stage response:** User-pasted external output used to create the next prompt; retained only in the active page session unless the user chooses another action.
+- **AI request counter:** Existing `RateLimit` rows used to enforce per-user and global daily request caps; no request content or AI response is recorded.
 
 ## Assumptions
 
 - A public shared bank is useful only when questions are reviewed by a human; pattern detection is a flag, not a guarantee of confidentiality.
 - Signed-in users may contribute a question only after explicit consent; guest users can still manage their own local interview data.
 - The database and signed-in authentication remain optional for core local tracker use.
-- Provider terms and billing can change; direct AI integration requires renewed review and approval.
+- Cloudflare plan, free quota, model availability, and provider terms can change; this integration does not make a paid Cloudflare plan free or guarantee a specific neuron cost.

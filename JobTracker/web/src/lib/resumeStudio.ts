@@ -22,8 +22,8 @@ export function buildResumeStudioPrompt(phase: ResumeStudioPhase, input: ResumeS
 
   const sources = [
     `RESUME SOURCE:\n<resume>\n${resume}\n</resume>`,
-    jobDescription ? `JOB DESCRIPTION SOURCE:\n<job-description>\n${jobDescription}\n</job-description>` : "",
-    jobUrl ? `JOB DESCRIPTION LINK (reference only; verify the page content):\n${jobUrl}` : "",
+    phase === 3 && jobDescription ? `JOB DESCRIPTION SOURCE:\n<job-description>\n${jobDescription}\n</job-description>` : "",
+    phase === 3 && jobUrl ? `JOB DESCRIPTION LINK (reference only; verify the page content):\n${jobUrl}` : "",
   ].filter(Boolean).join("\n\n");
 
   if (phase === 1) {

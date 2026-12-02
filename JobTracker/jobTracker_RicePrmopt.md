@@ -34,8 +34,8 @@ You are an expert in Next.js (App Router), TypeScript, Tailwind CSS, Vercel, Pos
 - [Critical] Interview questions, answers, feedback, and preparation notes are private to the owner by default. A separate, explicit action can submit only the question, category, and optional difficulty for anonymous human moderation; never submit answers or employer/interviewer metadata.
 - [Critical] The Interview Question Bank publishes approved questions only. Contributions are rate-limited, exact duplicates are rejected, identifying patterns are flagged, and a moderator allowlist is required for approval.
 - [Mandatory] Add the Resume & JD Studio using the supplied `Prompt_Resume_JD.md` through its review, missing-facts, and JD-analysis stages only. Parse PDF/DOCX/TXT/Markdown files locally in the browser, allow paste input, accept JD text and a reference link, and do not persist or upload raw resume content.
-- [Mandatory] The Studio is a manual external-prompt workflow in this release: show the prompt, warn before copying sensitive content to an external provider, and accept a pasted response. Do not call AI APIs, store AI keys, or automatically send content.
-- [Critical] Phase 4 AI integrations and Phase 5 final resume file generation are out of scope until the owner approves a researched provider/cost/security proposal.
+- [Mandatory] Keep the Studio's manual prompt workflow available. Optional Cloudflare Workers AI analysis for Phases 1–3 is approved only with sign-in, explicit per-request consent, server-side credentials, bounded inputs/outputs, daily limits, and no prompt/result persistence.
+- [Critical] Broad Phase 4 AI features, resume rewriting, and final resume file generation remain out of scope. Do not add providers, BYOK, OAuth, or MCP model access without separate owner approval.
 - [Critical] Reminders are sent exactly once (database lock + reminder ID as idempotency key), never during quiet hours (default 22:00–08:00), and at most 30 minutes late.
 - [Critical] Store all times in UTC; display them in the user's IANA timezone (default `Asia/Kolkata`).
 - [Mandatory] Use exactly the stack in Context. Use only free plans.
@@ -46,7 +46,7 @@ You are an expert in Next.js (App Router), TypeScript, Tailwind CSS, Vercel, Pos
 - [Mandatory] Use TypeScript strict mode; no `any`.
 - [Output] Full contents of every new or changed file, with its path.
 - [Don't] Add any paid service, paid plan or fee. Paid items go in the "Phase 4 – proposed" list only.
-- [Don't] Build AI features (Phase 4).
+- [Don't] Build broader AI features (Phase 4) or resume rewriting/export; the approved limited Cloudflare Resume Studio analysis is the only exception.
 - [Don't] Request Gmail inbox scopes (`gmail.readonly`, `gmail.modify`, `gmail.compose`). Sign-in uses a one-time email link and does not access the user's inbox.
 - [Don't] Store resumes at public URLs; use private Vercel Blob with short-lived signed links.
 - [Don't] Use `alert()`, `confirm()` or `prompt()`; use in-app dialogs.
@@ -126,9 +126,9 @@ Maintain a consistent structure, readability and modularity across all generated
 
 **Data model.** Every table has `id`, `userId`, `updatedAt` and `deleted`: User, Company, Application, StageConfig, StageEvent, ActivityEvent, Interview, Contact, Document, Task, ReminderRule, Reminder, NotificationPreference, PushSubscription, Offer, SavedView, Goal, ConsentRecord, ExtensionKey, CronRun.
 
-**Environment variables.** `DATABASE_URL`, `AUTH_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM`, `BLOB_READ_WRITE_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_POSTHOG_KEY`.
+**Environment variables.** `DATABASE_URL`, `AUTH_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `EMAIL_FROM`, `BLOB_READ_WRITE_TOKEN`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `CRON_SECRET`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_POSTHOG_KEY`. The approved optional AI feature additionally needs server-only `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; use Workers Free if zero spend is required.
 
-**Phase 4 — proposed, do not build.**
+**Phase 4 — proposed, do not build (except the explicitly approved limited Resume Studio integration).**
 - AI assistant
 - Chrome Web Store listing
 - Higher-volume email delivery using a transactional provider or custom domain

@@ -5,7 +5,7 @@
 - Reuse the existing application shell, typography, color tokens, spacing, cards, and responsive navigation.
 - Keep personal interview preparation visually and behaviorally separate from anonymous shared contributions.
 - Put privacy and external-provider disclosures beside the action they explain rather than hiding them in settings.
-- Use explicit steps and required inputs for the Resume Studio; never imply an AI operation happened inside the app.
+- Use explicit steps and required inputs for the Resume Studio; AI use is optional and requires a per-request confirmation.
 - Preserve keyboard labels, visible status feedback, and mobile layouts.
 
 ## Resume & JD Studio
@@ -13,8 +13,12 @@
 - Dedicated `/resumes` page with a three-stage progress flow: resume review, consolidated missing facts, and JD analysis.
 - Inputs include resume paste/file selection and JD text/reference link; provide synthetic sample data for a safe demo.
 - Show supported file types and the 5 MB maximum near the file chooser. Unsupported or oversized files produce an inline error.
-- Show generated prompts in a labelled preview with a copy action. Provide a separate response field for the user's external-tool result.
-- Explain that file parsing is local, URLs are not fetched, no in-app AI call occurs, and copying may expose the selected content to the chosen provider.
+- Show generated prompts in a labelled preview with a copy action. Provide separate response fields for manual or AI-generated results.
+- Explain that file parsing is local, URLs are not fetched, and manual mode does not send content to a provider.
+- Show optional Cloudflare AI availability and require sign-in. Before every request, display a confirmation naming exactly which phase-specific content will be sent; never send until the user confirms.
+- Explain that Cloudflare processes confirmed text, the app does not save it, the Free plan has a daily quota, and only the account owner can verify/maintain plan billing settings.
+- Enforce and display the app's daily request limits (three per signed-in user and ten total, resetting at 00:00 UTC); when unavailable or capped, keep the prompt-copy/paste path available.
+- Label generated responses as AI output and remind users to verify factual claims.
 - Mark sample outputs as illustrative. State clearly that Phase 4 and final file generation are not implemented.
 
 ## Interview tracker

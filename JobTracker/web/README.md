@@ -14,7 +14,7 @@ Next.js app built from `../jobTracker_RicePrmopt.md`, `../jobTracker_Requirement
 | 6. Chrome extension | Save from job sites and alerts | Not verified as part of this change |
 | 7. Hardening | CI automation, accessibility, performance and deployment verification | In progress |
 
-The Studio uses prompts the user can copy to an external tool and paste results back. It does not call an AI provider. Phase 4 AI integrations and final resume generation are deferred pending approval.
+The Studio keeps manual prompt-and-paste available and optionally supports confirmed Cloudflare Workers AI analysis for Phases 1–3. Resume rewriting and final resume generation remain out of scope.
 
 ## Run locally
 
@@ -29,6 +29,21 @@ npm run build && npm run start   # production build, service worker on
 Milestone 1 needs no environment variables. All data stays in the browser (IndexedDB database `job-tracker`).
 
 Resume Studio file parsing is local to the browser. Supported types are PDF, DOCX, TXT, and Markdown, up to 5 MB. No resume/JD input is persisted by the Studio. A copied prompt can contain sensitive data; only share it with an external provider after reviewing that provider's privacy and billing terms.
+
+### Optional Cloudflare AI for Resume Studio
+
+The feature is off until both server environment variables are set:
+
+- `CLOUDFLARE_ACCOUNT_ID`
+- `CLOUDFLARE_API_TOKEN` — create a Cloudflare Workers AI API token with the documented Workers AI permissions; never put the token in browser code or commit it.
+
+The feature also requires the app's signed-in account configuration (`DATABASE_URL`, `AUTH_SECRET`, `GMAIL_USER`, and `GMAIL_APP_PASSWORD`). The API sends only the selected phase's relevant text to Cloudflare after the user confirms each request. The app does not save the prompt or result; it uses the existing `RateLimit` table for counters only. Limits are three requests per signed-in user and ten total requests per UTC day (reset at 00:00 UTC). Inputs are limited to 20,000 characters per field/40,000 total, and output is capped at 1,200 tokens. Manual mode remains available when AI is unconfigured or limited.
+
+Cloudflare currently documents 10,000 Workers AI Neurons/day at no charge on Workers Free; additional use requires Workers Paid and is billed above that free allocation. On Workers Free, requests fail after the daily allocation is exhausted. Request counts are not an exact neuron budget, and quotas/model availability can change. If zero spend is required, use a Workers Free account and do not upgrade or enable paid billing. Monitor usage in Cloudflare's dashboard.
+
+Cloudflare states that standard Workers AI inference inputs/outputs are not retained after processing and are not used to train models, subject to stated exceptions; operational metadata may be retained. Review the current [Workers AI data-usage terms](https://developers.cloudflare.com/workers-ai/platform/data-usage/) and [pricing/limits](https://developers.cloudflare.com/workers-ai/platform/pricing/) before enabling it.
+
+For Vercel, add both Cloudflare variables as server-side environment variables for the desired Preview/Production environments, save, and redeploy. Do not share the token in chat or expose it in a `NEXT_PUBLIC_` variable.
 
 ### Enable passwordless email sign-in locally
 
